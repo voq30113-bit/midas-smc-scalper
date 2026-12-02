@@ -1,5 +1,5 @@
 [
- {"run": "final_xau_exness_m1", "label": "XAUUSD quét TK v45", "magic": 580001},
+ {"run": "x6_lowvol_ex_XAU", "label": "XAUUSD quét TK v4.73 lọc biến động", "magic": 580001},
  {"run": "e_XAUEUR_F", "label": "XAUEUR quét TK v45", "magic": 580014},
  {"run": "e_XAUGBP_F", "label": "XAUGBP quét TK v45", "magic": 580015},
  {"run": "scan_US30", "label": "US30 quét TK v45", "magic": 580020},
