@@ -1,3 +1,23 @@
+# Vòng 5: cặp tiền EURUSD / GBPUSD (02/12/2026)
+
+`engines5.py`, Dukascopy M1 2021–11/2026, spread Exness đo từ tick (EURUSD 0,6 pip, GBPUSD 0,7 pip, cao hơn sau 21h UTC).
+Không có engine nào đạt (dương ở cả DEV và VAL trên cả hai cặp):
+
+| Ý tưởng | EURUSD R/lệnh | GBPUSD R/lệnh |
+|---|---|---|
+| Phá vùng mở cửa London (08:00 / 09:00 giờ Frankfurt), đóng 11:00 hoặc 15:55 NY | −0,03 đến +0,07 | −0,00 đến +0,01 |
+| Như trên + lọc xu hướng 20 ngày | +0,11 (2022, 2024 âm) / +0,01 | −0,02 / −0,01 |
+| Phá vùng phiên Á (00–07 UTC) theo hướng / đánh ngược về giữa | +0,02 / −0,06 | −0,00 / −0,02 |
+| SHOCK theo / ngược (k 2–3, giữ 6h) | −0,07 đến −0,16 | −0,04 đến −0,19 |
+| Đánh ngược sau giờ fix London 16:00 | −0,03 | −0,04 |
+| Hướng sáng London → chiều New York | −0,04 | −0,01 |
+| Đảo chiều phiên Á theo dải Bollinger 2–3 sd | −0,03 đến 0,00 | −0,03 đến +0,01 |
+| Theo xu hướng nhiều ngày (kênh 20/55/100 ngày) | −0,22 đến 0,00 | −0,30 đến −0,02 |
+| Xu hướng theo giờ trong ngày | không giờ nào thắng chi phí | không giờ nào thắng chi phí |
+
+Trước đó (quét 11/2026) engine quét thanh khoản trên ~30 cặp tiền cũng hòa hoặc lỗ. Kết luận: cặp tiền chính rất hiệu quả
+với các quy tắc đơn giản; chưa nên giao dịch FX.
+
 # Nhóm BTC/ETH SHOCK: nghiên cứu sâu (02/12/2026)
 
 Nhật ký Exness 2023–26 (~650 lệnh/mã): lệnh cuối tuần BTC −0,01R / ETH −0,08R (ngày thường +0,15 / +0,22R); lệnh vào

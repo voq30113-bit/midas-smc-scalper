@@ -5,8 +5,8 @@ import calendar, os, pickle
 from data import load, median
 
 FILES = os.path.join(os.environ.get("APPDATA", ""), "MetaQuotes", "Terminal", "D0E8209F77C8CF37AD8BF550E51FF075", "MQL5", "Files")
-NAMES = {"USTEC": "ustec", "DE30": "de30", "XAUUSD": "xau", "XAGUSD": "xag", "USOIL": "usoil", "BTCUSD": "btc"}
-POINT = {"USTEC": 0.01, "DE30": 0.1, "XAUUSD": 0.001, "XAGUSD": 0.001, "USOIL": 0.001, "BTCUSD": 0.1}
+NAMES = {"USTEC": "ustec", "DE30": "de30", "XAUUSD": "xau", "XAGUSD": "xag", "USOIL": "usoil", "BTCUSD": "btc", "EURUSD": "eurusd", "GBPUSD": "gbpusd"}
+POINT = {"USTEC": 0.01, "DE30": 0.1, "XAUUSD": 0.001, "XAGUSD": 0.001, "USOIL": 0.001, "BTCUSD": 0.1, "EURUSD": 0.00001, "GBPUSD": 0.00001}
 CACHE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "cache")
 
 
