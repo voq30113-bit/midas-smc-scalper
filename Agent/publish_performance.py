@@ -45,7 +45,40 @@ def read_journal(path, run):
     return rows
 
 
+def collect_published(sel):
+    """Only the deployed bots: their latest backtest (backtests/published.json) + their live journals."""
+    trades, runs, magics = [], [], {str(b["magic"]) for b in sel}
+    for b in sel:
+        jp = os.path.join(ROOT, "backtests", b["run"] + "_journal.csv")
+        if os.path.exists(jp):
+            for r in read_journal(jp, "backtest: " + b["label"]):
+                r["magic"] = str(b["magic"]); trades.append(r)
+        rp = os.path.join(ROOT, "backtests", b["run"] + "_report.json")
+        try:
+            rep = json.loads(open(rp, encoding="utf-8").read())
+            runs.append({"name": b["label"] + " (" + b["run"] + ")", "symbol": rep.get("symbol"), "report": {k: rep[k] for k in REPORT_KEYS if k in rep}})
+        except (OSError, ValueError):
+            pass
+    for p in sorted(glob.glob(os.path.join(COMMON, "journal_*.csv"))):
+        name = os.path.basename(p)[len("journal_"):-4]
+        if name.endswith("_TEST") or name.rsplit("_", 1)[-1] not in magics:
+            continue
+        trades += read_journal(p, "live: " + name)
+    return trades, runs
+
+
 def collect():
+    trades, runs = [], []
+    sel_path = os.path.join(ROOT, "backtests", "published.json")
+    if os.path.exists(sel_path):
+        trades, runs = collect_published(json.load(open(sel_path, encoding="utf-8")))
+    else:
+        trades, runs = collect_all()
+    trades.sort(key=lambda r: r["close_utc"])
+    return finish(trades, runs)
+
+
+def collect_all():
     trades, runs = [], []
     for p in sorted(glob.glob(os.path.join(COMMON, "journal_*.csv"))):
         name = os.path.basename(p)[len("journal_"):-4]
@@ -64,7 +97,10 @@ def collect():
     ref = os.path.join(ROOT, "backtests", "reference_runs.json")          # hand-entered older runs (e.g. v3.2 on MetaQuotes)
     if os.path.exists(ref):
         runs += json.load(open(ref, encoding="utf-8"))
-    trades.sort(key=lambda r: r["close_utc"])
+    return trades, runs
+
+
+def finish(trades, runs):
     status = []
     for p in sorted(glob.glob(os.path.join(COMMON, "status_*.ini"))):      # EA heartbeat / acknowledgement files
         d = {}
