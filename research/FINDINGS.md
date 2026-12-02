@@ -1,3 +1,22 @@
+# Bot XAUEUR / XAUGBP: kiểm 6 năm bằng giá tổng hợp (02/12/2026)
+
+Exness chỉ có lịch sử từ 07/2025 (bằng chứng cũ: 21–28 lệnh, toàn bộ lãi từ một lệnh +14,5R trùng với XAUUSD).
+Dựng XAUEUR = XAUUSD ÷ EURUSD, XAUGBP = XAUUSD ÷ GBPUSD từ Dukascopy M1 2021–11/2026 (`tools/duka_synth.py`), lệch giá
+Exness thật ~0,02%. Spread: lịch sử nến Exness ghi cố định 2,3 cho hai mã này (sai); tick thật 11/2026 cho ~0,31 / ~0,26
+(`cross_spreads.json`), co giãn theo mức giá cho các năm trước. Lưu ý: agent tester giữ bản lịch sử mã tùy chỉnh cũ
+(`AppData\Roaming\MetaQuotes\Tester\<id>ases\<server>\history\<SYM>`), phải xóa sau khi nạp lại dữ liệu.
+
+| Bộ test (MT5, cấu hình đang chạy) | Lệnh | R/lệnh | DD | Theo năm |
+|---|---|---|---|---|
+| XAUEUR 2021–26 | 149 | −0,11 | 43R | 21 +0,35 · 22 −0,36 · 23 −0,44 · 24 −0,35 · 25 +0,07 · 26 +0,09 |
+| XAUEUR, lọc biến động 0,75 | 97 | +0,01 | 25R | 2022–25 đều âm |
+| XAUGBP 2021–26 | 166 | −0,06 | 47R | 21 −0,36 · 22 +0,64 · 23 −0,23 · 24 −0,25 · 25 −0,35 · 26 +0,03 |
+| XAUGBP, lọc biến động 0,6 / 0,75 | 142 / 119 | −0,12 / −0,26 | 43R / 42R | |
+| (so sánh) XAUUSD 2021–26 | 100 | +0,83 | 15R | mọi năm dương |
+
+Kết luận: engine quét thanh khoản không có lợi thế trên vàng tính bằng EUR/GBP; lợi thế chỉ có trên XAUUSD.
+Đề xuất tắt hai bot (hoặc giữ 0,25% để quan sát).
+
 # Bot US30 quét thanh khoản: nghiên cứu sâu (02/12/2026)
 
 Bot 580020 (v45, cấu hình của vàng, 0,5%). Bằng chứng ban đầu chỉ là 24 lệnh Exness 2025–26 (+0,72R, t 1,5).
