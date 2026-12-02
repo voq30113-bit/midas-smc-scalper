@@ -1,3 +1,25 @@
+# Vòng 6: khung ngày / swing (02/12/2026)
+
+`swing.py`, nến ngày từ Dukascopy 2021–11/2026, có spread và swap qua đêm (chỉ số 0,015%/đêm, vàng 0,02%, BTC 0,06%).
+
+- Mua khi giảm sâu trong xu hướng tăng (RSI2 < 5/10, giá trên trung bình 200 ngày, thoát khi đóng trên trung bình 5 ngày):
+  thắng 60–87% nhưng chỉ 16–50 lệnh/mã trong 6 năm. Gộp USTEC+DE30+XAU+BTC: 179 lệnh, +0,05R (t 1,6), DEV −0,05 /
+  VAL +0,09 → chỉ tốt từ 2024. Không đạt.
+- Hồi về theo xu hướng (đáy 3 ngày, trên trung bình 50 > 200 ngày): ≈ 0. Cuối tháng đầu tháng (mua 2 ngày cuối → ngày thứ 3):
+  ≈ 0 trên chỉ số, vàng +0,09R chỉ nhờ 2024–25.
+- Giữ lệnh mua khi giá trên trung bình N ngày (so với mua-giữ, đơn vị %/năm và DD lớn nhất):
+
+| Mã | Mua-giữ | 50 ngày | 100 ngày | 150 ngày | 200 ngày |
+|---|---|---|---|---|---|
+| USTEC | +7,3% / 38% | +6,0% / 20% | +9,6% / 18% | +9,9% / 14% | +9,7% / 16% |
+| DE30 | +5,8% / 29% | −1,7% / 28% | −2,0% / 27% | +0,7% / 18% | +0,8% / 21% |
+| XAUUSD | +9,2% / 38% | +11,6% / 15% | +8,0% / 32% | +10,0% / 21% | +10,3% / 24% |
+| XAGUSD | +8,4% / 66% | +0,7% / 61% | +1,0% / 54% | +13,4% / 43% | +12,9% / 45% |
+| BTCUSD | −15,8% / 81% | +10,3% / 63% | +17,8% / 33% | +6,4% / 42% | +0,5% / 43% |
+
+  Bộ lọc giữ lệnh theo xu hướng chủ yếu cắt DD (gần như mọi mã, mọi độ dài) chứ không tạo lợi thế ổn định; lãi phụ thuộc
+  vào việc thị trường đi lên (USTEC, vàng). Đây là kiểu đầu tư có bảo vệ, không phải engine giao dịch có lợi thế riêng.
+
 # Vòng 5: cặp tiền EURUSD / GBPUSD (02/12/2026)
 
 `engines5.py`, Dukascopy M1 2021–11/2026, spread Exness đo từ tick (EURUSD 0,6 pip, GBPUSD 0,7 pip, cao hơn sau 21h UTC).
