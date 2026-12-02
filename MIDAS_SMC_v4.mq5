@@ -52,7 +52,7 @@
 //|  symbol, all inside [InpRiskMagicLo, InpRiskMagicHi].             |
 //+------------------------------------------------------------------+
 #property copyright "Built with Claude for Bean"
-#property version   "4.60"
+#property version   "4.70"
 #property strict
 
 #include <Trade/Trade.mqh>
@@ -68,9 +68,15 @@ input string InpComment        = "MIDAS_v4";       // Order comment prefix (setu
 enum ENUM_DIR { DIR_BOTH=0, DIR_LONG_ONLY=1, DIR_SHORT_ONLY=2 };
 input ENUM_DIR InpDirection    = DIR_BOTH;         // Which side(s) may trade
 
-enum ENUM_ENGINE { ENGINE_SWEEP = 0, ENGINE_PULLBACK = 1, ENGINE_ORB = 2, ENGINE_MOM = 3 };
+enum ENUM_ENGINE { ENGINE_SWEEP = 0, ENGINE_PULLBACK = 1, ENGINE_ORB = 2, ENGINE_MOM = 3, ENGINE_OPEN = 4 };
 input ENUM_ENGINE InpEntryEngine = ENGINE_SWEEP;    // SWEEP = liquidity grab -> MSS -> limit. PULLBACK = trend scalper. ORB = breakout of the overnight/Asia range
 
+input group "=== OPEN-RANGE engine (European open range breakout, hold to the NY close) ==="
+input int    InpOpStartEU   = 540;     // Range start, minutes after midnight Frankfurt time (540 = 09:00)
+input int    InpOpMinutes   = 60;      // Range length, minutes
+input int    InpOpLastMin   = 180;     // Breakout must come within this many minutes after the range
+input int    InpOpFlatNY    = 955;     // Flat at this New York minute of day (955 = 15:55)
+input double InpOpMaxSprR   = 30.0;    // Skip if spread > this % of the stop distance
 input group "=== MOMENTUM engine (large-body bar, hold to end of day) ==="
 input double InpMomK        = 2.0;     // Signal: closed bar body > K x ATR of the bar before it
 input double InpMomSL_ATR   = 3.0;     // Stop distance, x ATR
@@ -332,6 +338,8 @@ int       g_hEmaF = INVALID_HANDLE, g_hEmaS = INVALID_HANDLE, g_hAdx = INVALID_H
 int       g_pbLastBar = -999;
 int       g_k = 1;               // bar scale (M1 = 5)
 double    g_momSlow = 0;         // slow average of ATR (momentum engine volatility filter)
+long      g_opDay = -1, g_opDone = -1;   // open-range engine: NY day of the current range / of the day's trade
+double    g_opHi = 0, g_opLo = 0;
 long      g_momDayL = -1, g_momDayS = -1;   // UTC day on which each side already had its signal
 long      g_orbDay = -1;
 int       g_orbCount = 0;
@@ -2591,7 +2599,7 @@ void ManageOne(ulong tk, bool isLong)
 void ManageMomentum();
 void ManagePositions()
 {
-   if(InpEntryEngine == ENGINE_MOM){ ManageMomentum(); return; }
+   if(InpEntryEngine == ENGINE_MOM || InpEntryEngine == ENGINE_OPEN){ ManageMomentum(); return; }
    ulong tkL = GetPosByType(POSITION_TYPE_BUY);
    ulong tkS = GetPosByType(POSITION_TYPE_SELL);
    if(tkL == 0){ g_tkLong = 0;  g_doneLong = false; g_cutLong  = false; }
@@ -3047,10 +3055,66 @@ void ManageMomentum()
       datetime tOpen = (datetime)PositionGetInteger(POSITION_TIME);
       datetime uOpen = ServerToUTC(tOpen), uNow = ServerToUTC(TimeCurrent());
       MqlDateTime d; TimeToStruct(uNow, d);
-      if((long)uNow / 86400 != (long)uOpen / 86400 || d.hour >= InpMomFlatUTC ||
-         (long)(TimeCurrent() - tOpen) >= (long)InpMomMaxBars * PeriodSeconds(PERIOD_CURRENT))
-         trade.PositionClose(tk);
+      bool flat;
+      if(InpEntryEngine == ENGINE_OPEN) flat = (NYDayOf(uNow) != NYDayOf(uOpen) || NYMinOf(uNow) >= InpOpFlatNY);
+      else flat = ((long)uNow / 86400 != (long)uOpen / 86400 || d.hour >= InpMomFlatUTC ||
+         (long)(TimeCurrent() - tOpen) >= (long)InpMomMaxBars * PeriodSeconds(PERIOD_CURRENT));
+      if(flat) trade.PositionClose(tk);
    }
+}
+
+//==================================================================//
+//  PART 17e - OPEN-RANGE ENGINE                                     //
+//==================================================================//
+// Research (research/engines2.py, robust_orb.py, Dukascopy 2021-2026): on DE30 and the US indices the first close outside
+// the 09:00-10:00 Frankfurt range tended to run until the New York close. Market entry, stop at the other side of the range
+// (measured from the signal close), no target, flat at InpOpFlatNY New York time. One trade per day.
+long NYDayOf(datetime utc){ return ((long)UTCToClockMode(utc, CLOCK_NY7) - 7*3600) / 86400; }
+int  NYMinOf(datetime utc){ return (int)((((long)UTCToClockMode(utc, CLOCK_NY7) - 7*3600) % 86400) / 60); }
+int  EUMinOf(datetime utc){ return (int)(((long)UTCToClockMode(utc, CLOCK_EU) % 86400) / 60); }
+
+void TryOpenRange()
+{
+   datetime tb = ServerToUTC(iTime(_Symbol, PERIOD_CURRENT, 1));
+   int  m = EUMinOf(tb);
+   long d = NYDayOf(tb);
+   double hi = iHigh(_Symbol, PERIOD_CURRENT, 1), lo = iLow(_Symbol, PERIOD_CURRENT, 1), c = iClose(_Symbol, PERIOD_CURRENT, 1);
+   if(m >= InpOpStartEU && m < InpOpStartEU + InpOpMinutes)
+   {
+      if(g_opDay != d){ g_opDay = d; g_opHi = hi; g_opLo = lo; }
+      else { g_opHi = MathMax(g_opHi, hi); g_opLo = MathMin(g_opLo, lo); }
+      return;
+   }
+   if(m < InpOpStartEU + InpOpMinutes || m >= InpOpStartEU + InpOpMinutes + InpOpLastMin) return;
+   if(g_opDay != d || g_opDone == d) return;
+   if(c <= g_opHi && c >= g_opLo) return;
+   int dir = (c > g_opHi) ? +1 : -1;
+   g_opDone = d;
+   g_fGrab++;
+   if(dir > 0 && InpDirection == DIR_SHORT_ONLY) return;
+   if(dir < 0 && InpDirection == DIR_LONG_ONLY)  return;
+   if(CountMyPositions() > 0 || CountMyPendings() > 0){ CountDrop("op:busy"); return; }
+   if(HaltNow()){ CountDrop("op:news_halt"); return; }
+   if(!DailyLimitsOK()){ CountDrop("op:gate"); return; }
+   double R = (dir > 0) ? c - g_opLo : g_opHi - c;
+   double bid = SymbolInfoDouble(_Symbol, SYMBOL_BID), ask = SymbolInfoDouble(_Symbol, SYMBOL_ASK), spr = ask - bid;
+   if(R <= 0 || spr > InpOpMaxSprR/100.0*R){ CountDrop("op:spread_vs_R"); return; }
+   R = MathMax(R, MinStopDistance());
+   double entry = (dir > 0) ? ask : bid;
+   double sl = NormalizeDouble(entry - dir * R, g_digits);
+   double lot = CalcLot(dir > 0, entry, sl);
+   if(lot <= 0){ CountDrop("op:lot_zero"); return; }
+   if(!RiskMgrOK(RiskToStop(_Symbol, dir > 0, lot, entry, sl))){ CountDrop("op:risk_mgr"); return; }
+   string tag = InpComment + "|OPEN";
+   bool ok = (dir > 0) ? trade.Buy(lot, _Symbol, 0.0, sl, 0.0, tag) : trade.Sell(lot, _Symbol, 0.0, sl, 0.0, tag);
+   if(!ok){ CountDrop("op:order_failed"); return; }
+   ulong tk = GetPosByType(dir > 0 ? POSITION_TYPE_BUY : POSITION_TYPE_SELL);
+   if(tk == 0) return;
+   g_fArm++; g_fFill++;
+   RecordTrade();
+   RegisterNewPosition(dir > 0, R, 0.0);
+   SSetup js; ClearSetup(js); js.tag = tag; js.spread = spr;
+   JournalOpen(dir > 0, tk, js);
 }
 
 //  PART 18 - MAIN TICK ORCHESTRATION                                //
@@ -3110,6 +3174,11 @@ void OnTick()
    if(InpEntryEngine == ENGINE_MOM)
    {
       TryMomentum();
+      return;
+   }
+   if(InpEntryEngine == ENGINE_OPEN)
+   {
+      TryOpenRange();
       return;
    }
 
