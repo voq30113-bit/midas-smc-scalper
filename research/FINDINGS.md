@@ -1,3 +1,21 @@
+# Nhóm bot mở cửa châu Âu: kiểm Exness 2022–2026 (02/12/2026)
+
+Backtest MT5 Exness 01/2022–11/2026 (M1 OHLC, v4.71), không lọc / lọc xu hướng 20 ngày:
+
+| Mã | Lệnh | R/lệnh | DD | Theo năm (có lọc) |
+|---|---|---|---|---|
+| US30 không lọc (bot đang chạy) | 1152 | +0,04 (t 0,6) | **87R** | không lọc: 22 +0,15 · 23 −0,21 · 24 −0,12 · 25 +0,29 · 26 +0,10 |
+| US30 có lọc | 611 | +0,07 (t 0,7) | 52R | 22 +0,31 · 23 −0,23 · 24 −0,10 · 25 +0,30 · 26 +0,09 |
+| DE30 không lọc / **có lọc** | 1069 / **614** | +0,07 / **+0,12 (t 2,4)** | 17R / **13R** | 22 +0,22 · 23 −0,03 · 24 +0,10 · 25 +0,19 · 26 +0,14 |
+| USTEC không lọc / **có lọc** | 1147 / **580** | +0,12 / **+0,21 (t 2,1)** | 48R / **25R** | 22 +0,38 · 23 +0,03 · 24 +0,37 · 25 +0,16 · 26 +0,10 |
+
+- DE30 và USTEC có lọc khớp Dukascopy 2021–26 (+0,17 / +0,26R): lợi thế bền trên hai nguồn dữ liệu.
+- US30: lãi chỉ ở 2022, 2025–26; 2023–24 lỗ, DD rất sâu → đề xuất tắt.
+- Thử thêm (Python, Dukascopy, đã lọc xu hướng): giờ đóng lệnh khác → hai mã ngược chiều nhau, bỏ qua; bỏ ngày vùng mở cửa
+  rộng > 0,45× biên độ ngày → DE30 +0,15 → +0,21R, USTEC +0,22 → +0,24R (chưa đưa vào EA).
+- Monte Carlo (Exness 2022–26, trừ 0,05R/lệnh): ở 0,5% DE30 DD 95% ~10%, USTEC ~17,5%; ở 0,75% USTEC ~25% → đề xuất
+  DE30 và USTEC lên 0,5%.
+
 # Bot động lượng US30 / US500: kiểm 2022–2026 (02/12/2026)
 
 Backtest MT5 Exness 01/2022–11/2026, cấu hình probe đang chạy (v46, K 2, stop 3 ATR, lọc ATR ≥ trung bình dài):
