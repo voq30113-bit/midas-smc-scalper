@@ -2,7 +2,6 @@
  {"run": "x6_lowvol_ex_XAU", "label": "XAUUSD quét TK v4.73 lọc biến động", "magic": 580001},
  {"run": "e_XAUEUR_F", "label": "XAUEUR quét TK v45", "magic": 580014},
  {"run": "e_XAUGBP_F", "label": "XAUGBP quét TK v45", "magic": 580015},
- {"run": "scan_US30", "label": "US30 quét TK v45", "magic": 580020},
  {"run": "x2_mom_smoke_US30", "label": "US30 động lượng v46", "magic": 580021},
  {"run": "x2_mom_full_US500", "label": "US500 động lượng v46", "magic": 580022},
  {"run": "x4_optb_ex_DE30", "label": "DE30 mở cửa EU + xu hướng v4.71", "magic": 580023},
