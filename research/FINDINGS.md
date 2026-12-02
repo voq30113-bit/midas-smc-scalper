@@ -1,3 +1,14 @@
+# Danh mục 6 bot: tương quan và mức rủi ro (02/12/2026)
+
+`portfolio.py`: lãi lỗ theo ngày từ backtest (01/2023–11/2026), Monte Carlo theo khối 20 ngày (giữ tương quan giữa bot).
+- Tương quan theo ngày ≈ 0 giữa các nhóm; BTC–ETH 0,51; DE30–USTEC 0,17.
+- R/năm theo backtest: XAUUSD +21, US30 động lượng +13, DE30 (có nhồi) +20, USTEC +21, BTC +24, ETH +26.
+- Mức đang chạy (1,5 / 0,25 / 0,5 / 0,5 / 0,5 / 0,5%): trung vị 1 năm +81%, DD 95% 24% nếu kết quả thật chỉ kém backtest
+  0,05R/lệnh; kém 0,15R → trung vị +39%, DD 95% 35%, 16% khả năng lỗ năm; kém 0,25R → +6%, DD 95% 46%.
+- Để DD 95% ≤ 20% (với haircut 0,05R): hạ USTEC và BTC về 0,25%, giữ phần còn lại → trung vị +68%.
+- Kết luận: mức hiện tại đã cao so với độ chắc chắn của backtest (nhạy với việc lợi thế thật thấp hơn); không tăng thêm cho tới
+  khi có đủ lệnh thật để đo chênh lệch giữa backtest và thực tế.
+
 # Tối ưu bot đang chạy: ý tưởng mới (02/12/2026)
 
 1. **Đồng thuận giữa hai mã.** SHOCK: lệnh BTC/ETH khi cả hai coin cùng giật trong cùng giờ, cùng hướng: BTC +0,25 / ETH +0,37R;
