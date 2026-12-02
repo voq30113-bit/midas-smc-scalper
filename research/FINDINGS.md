@@ -1,3 +1,21 @@
+# Vòng 4: dầu theo khung ngày (02/12/2026)
+
+`engines4.py`, ngày giao dịch dầu 18:00 → 17:00 giờ New York, Dukascopy USOIL 2021–11/2026. Không có ý tưởng nào đạt:
+
+| Ý tưởng | R/lệnh (DEV / VAL) |
+|---|---|
+| Phá ngày biên độ hẹp NR4 / NR7 | +0,04 / +0,01 · +0,10 / +0,04 (2023, 2025 âm) |
+| Đảo chiều sau 2–5 ngày cực trị, giữ 1–3 ngày (có/không lọc xu hướng 100 ngày) | −0,04 đến +0,05, không ổn định |
+| Đánh ngược khoảng trống cuối tuần | > 0,15 biên độ ngày: −0,03 / +0,36; > 0,3: chỉ 41 lệnh |
+| Phá đỉnh/đáy hôm trước thất bại (phiên Mỹ / phiên Âu) | +0,02 / −0,06 · +0,06 / −0,03 |
+| Hồi về giá đóng cửa hôm trước theo xu hướng 10/20/50 ngày | ≈ 0 |
+| Engine quét thanh khoản (EA, MT5 cũ) | −0,09 (Exness) / −0,14R (Dukascopy) |
+
+Kết luận sau 4 vòng (khoảng 25 ý tưởng): các quy tắc đơn giản không có lợi thế trên dầu sau chi phí.
+
+**Thay thế: SHOCK giữ 12h trên ETHUSD** (MT5, Exness 2023–11/2026, 0,5% rủi ro): 651 lệnh, +0,14R/lệnh, PF 1,30, DD 15%;
+theo năm 2023 0,00 · 2024 +0,12 · 2025 +0,28 · 2026 +0,24. Tương quan cao với bot BTC.
+
 # Vòng 3: engine riêng cho BTC và dầu (02/12/2026)
 
 `engines3.py`, `robust_shock.py`; Dukascopy 2021–11/2026, chọn trên DEV (< 2024).
