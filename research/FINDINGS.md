@@ -1,3 +1,24 @@
+# Nhóm BTC/ETH SHOCK: nghiên cứu sâu (02/12/2026)
+
+Nhật ký Exness 2023–26 (~650 lệnh/mã): lệnh cuối tuần BTC −0,01R / ETH −0,08R (ngày thường +0,15 / +0,22R); lệnh vào
+20–24h UTC −0,22 / −0,17R. Dukascopy BTC 2021–26 xác nhận cùng hướng nhưng nhẹ hơn (+0,23 → +0,27R). Thêm vào EA v4.74:
+`InpShkWeekend`, `InpShkSkipFrom/To`; v4.75: `InpShkCloseOut` (cú giật đóng yếu).
+
+| Exness 2023–11/2026, MT5 | BTC: lệnh / R / DD | ETH: lệnh / R / DD |
+|---|---|---|
+| Đang chạy: giữ 12h, không lọc | 652 / +0,12 / 29R | 651 / +0,14 / 30R |
+| **Lọc cuối tuần + 20–24h, giữ 12h** | **463 / +0,20 / 17R** | **451 / +0,23 / 10R** |
+| Giữ 24h, không lọc | 618 / +0,19 / 43R | 616 / +0,12 / 41R |
+| Lọc + giữ 24h | 446 / +0,20 / 22R | 435 / +0,25 / 18R |
+| Lọc + bỏ cú giật đóng yếu | 438 / +0,21 / 17R | 422 / +0,23 / 12R |
+
+- Bản lọc, giữ 12h: năm nào cũng dương trên cả hai mã (BTC 23 +0,09 · 24 +0,43 · 25 +0,06 · 26 +0,21;
+  ETH 23 +0,15 · 24 +0,26 · 25 +0,15 · 26 +0,36). Lưu ý bộ lọc tìm ra từ chính dữ liệu Exness này.
+- Giảm lệnh dính stop (`shock_quality.py`): stop rộng hơn → ít dính SL (52% → 27%) nhưng lãi/lệnh giảm mạnh; chờ xác nhận,
+  vào lệnh khi giá hồi → kém hơn; trailing stop → kém hơn (+0,23 → +0,10–0,20R). Engine theo đà: thắng ~40% là bình thường.
+- BTC và ETH vào lệnh cùng giờ ~55% số lần. Monte Carlo (trừ 0,05R/lệnh): mỗi bot 0,5% → DD 95% ~10–11%; cả cặp ở 0,5%
+  mỗi bot → DD 95% ~16%.
+
 # Nhóm bot mở cửa châu Âu: kiểm Exness 2022–2026 (02/12/2026)
 
 Backtest MT5 Exness 01/2022–11/2026 (M1 OHLC, v4.71), không lọc / lọc xu hướng 20 ngày:

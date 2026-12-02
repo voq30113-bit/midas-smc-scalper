@@ -52,7 +52,7 @@
 //|  symbol, all inside [InpRiskMagicLo, InpRiskMagicHi].             |
 //+------------------------------------------------------------------+
 #property copyright "Built with Claude for Bean"
-#property version   "4.73"
+#property version   "4.75"
 #property strict
 
 #include <Trade/Trade.mqh>
@@ -76,6 +76,10 @@ input double InpShkK        = 2.0;     // Signal: last hour's close-open > K x m
 input int    InpShkHoldH    = 6;       // Hold this many hours, then close
 input double InpShkStop     = 1.5;     // Stop = this x mean hourly range of the last 24 hours
 input double InpShkMaxSprR  = 30.0;    // Skip if spread > this % of the stop distance
+input bool   InpShkWeekend  = true;    // Also trade shocks on Saturday/Sunday (UTC)
+input int    InpShkSkipFrom = -1;      // Skip shocks whose hour starts at/after this UTC hour... (-1 = off)
+input int    InpShkSkipTo   = -1;      // ...and before this UTC hour (24 = midnight)
+input double InpShkCloseOut = 0.0;     // Shock hour must close in the outer part of its range: 0.667 = outer third (0 = off)
 input group "=== OPEN-RANGE engine (European open range breakout, hold to the NY close) ==="
 input int    InpOpStartEU   = 540;     // Range start, minutes after midnight Frankfurt time (540 = 09:00)
 input int    InpOpMinutes   = 60;      // Range length, minutes
@@ -3169,6 +3173,17 @@ void TryShock()
    if(MathAbs(mv) <= InpShkK * rng0) return;
    int dir = (mv > 0) ? +1 : -1;
    g_fGrab++;
+   if(InpShkCloseOut > 0)
+   {  // research/shock_quality.py: shocks that closed back inside their own range had no follow-through
+      double hh = iHigh(_Symbol, PERIOD_H1, 1), ll = iLow(_Symbol, PERIOD_H1, 1), cc = iClose(_Symbol, PERIOD_H1, 1);
+      double pos = (hh > ll) ? (cc - ll) / (hh - ll) : 0.5;
+      if((dir > 0 && pos < InpShkCloseOut) || (dir < 0 && pos > 1.0 - InpShkCloseOut)){ CountDrop("shk:weak_close"); return; }
+   }
+   {  // research (Exness BTC/ETH 2023-26, Dukascopy BTC 2021-26): weekend shocks and 20-24 UTC shocks had little follow-through
+      MqlDateTime hu; TimeToStruct(ServerToUTC(h1), hu);
+      if(!InpShkWeekend && (hu.day_of_week == 0 || hu.day_of_week == 6)){ CountDrop("shk:weekend"); return; }
+      if(InpShkSkipFrom >= 0 && hu.hour >= InpShkSkipFrom && hu.hour < InpShkSkipTo){ CountDrop("shk:hour"); return; }
+   }
    if(dir > 0 && InpDirection == DIR_SHORT_ONLY) return;
    if(dir < 0 && InpDirection == DIR_LONG_ONLY)  return;
    if(CountMyPositions() > 0 || CountMyPendings() > 0){ CountDrop("shk:busy"); return; }
