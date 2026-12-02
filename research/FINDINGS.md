@@ -1,3 +1,24 @@
+# Tối ưu bot đang chạy: ý tưởng mới (02/12/2026)
+
+1. **Đồng thuận giữa hai mã.** SHOCK: lệnh BTC/ETH khi cả hai coin cùng giật trong cùng giờ, cùng hướng: BTC +0,25 / ETH +0,37R;
+   giật một mình: +0,14 / +0,05R (Exness 2023–26; không có dữ liệu ETH độc lập để kiểm). Mở cửa EU: nhìn qua thì USTEC chỉ lãi
+   khi DE30 cũng phá vùng (+0,42 vs −0,01R), nhưng mô phỏng đúng thứ tự thời gian (`confirm.py`, chờ cả hai mã đã phá vùng
+   mới vào) chỉ còn +0,22 → +0,29R với ít lệnh hơn 36%, tổng R/DD không đổi → không dùng.
+2. **Lọc theo đường vốn** (chỉ giao dịch khi 10/20 lệnh gần nhất dương): tổng R giảm ở 5/6 bot, DD không giảm đều → không dùng.
+3. **Nhồi lệnh khi đang thắng** (`pyramid.py`, EA v4.76 `InpOpAddAtR`): khi nến đóng ở +1R, mở lệnh thứ hai cùng % rủi ro,
+   stop tại giá vào lệnh gốc, đóng cùng giờ. Python (Dukascopy) cho lệnh nhồi +0,34R (DE30) / +0,67R (USTEC), nhưng MT5 thực
+   tế thấp hơn nhiều:
+
+| MT5, 0,5% mỗi lệnh | Lệnh nhồi: n / R / năm | Lãi cuối (từ $5.000) | DD balance |
+|---|---|---|---|
+| DE30 Exness 2022–26: không / **có nhồi** | — / **201 / +0,18R**, 22 +0,27 · 23 +0,12 · 24 +0,04 · 25 +0,31 · 26 +0,18 | $7.139 / **$8.428** | 6,3% / **6,8%** |
+| USTEC Exness 2022–26: không / có nhồi | — / 285 / +0,14R (t 1,2), 2023 −0,11 | $8.762 / $10.155 | 11,7% / 15,5% |
+| DE30 Dukascopy 2021–26, có nhồi | 259 / +0,19R, mọi năm dương | $11.388 | 7,9% |
+| USTEC Dukascopy 2021–26, có nhồi | 352 / +0,27R | $17.694 | 18,0% |
+
+   DE30: lãi thêm ~60% với DD gần như không đổi → đáng dùng. USTEC: lãi thêm ~37% nhưng DD cũng tăng ~1/3 (tương đương tăng
+   rủi ro) → không cần. Với SHOCK, nhồi lệnh không giúp (+0,07 đến +0,20R, DD tăng mạnh).
+
 # Vòng 7: khung M30 / H1 / H4 (02/12/2026)
 
 `tf.py`: 8 engine (Donchian 20/55, hồi về EMA20 theo EMA20/50, RSI14 đảo chiều theo EMA200, theo nến lớn giữ 6/12 nến,

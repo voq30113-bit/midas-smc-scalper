@@ -52,7 +52,7 @@
 //|  symbol, all inside [InpRiskMagicLo, InpRiskMagicHi].             |
 //+------------------------------------------------------------------+
 #property copyright "Built with Claude for Bean"
-#property version   "4.75"
+#property version   "4.76"
 #property strict
 
 #include <Trade/Trade.mqh>
@@ -87,6 +87,7 @@ input int    InpOpLastMin   = 180;     // Breakout must come within this many mi
 input int    InpOpFlatNY    = 955;     // Flat at this New York minute of day (955 = 15:55)
 input double InpOpMaxSprR   = 30.0;    // Skip if spread > this % of the stop distance
 input int    InpOpTrendDays = 20;      // Trade only with the trend: close vs mean of the last N daily closes (0 = off)
+input double InpOpAddAtR    = 0.0;     // Add a second equal-risk position when a bar closes this many R in profit; its stop = first entry (0 = off)
 input group "=== MOMENTUM engine (large-body bar, hold to end of day) ==="
 input double InpMomK        = 2.0;     // Signal: closed bar body > K x ATR of the bar before it
 input double InpMomSL_ATR   = 3.0;     // Stop distance, x ATR
@@ -417,7 +418,9 @@ struct SJrn
    string   tag, volReg, trendReg;
    int      hour;
 };
-SJrn g_jL, g_jS;
+SJrn g_jL, g_jS, g_jA;            // g_jA: the OPEN engine's add-on position
+bool g_jrnToAdd = false;
+long g_opAddDay = -1;
 
 // ---- risk-layer state ----
 bool   g_floorHalt   = false;  // capital floor breached
@@ -471,7 +474,7 @@ int OnInit()
    ArraySetAsSeries(g_htf, true);
 
    ClearSetup(g_setL); ClearSetup(g_setS);
-   ClearJrn(g_jL); ClearJrn(g_jS);
+   ClearJrn(g_jL); ClearJrn(g_jS); ClearJrn(g_jA);
    ArrayInitialize(g_accId, 0);
    ArrayInitialize(g_accPnl, 0.0);
    g_startBal = (InpFundedStartBal > 0) ? InpFundedStartBal : AccountInfoDouble(ACCOUNT_BALANCE);
@@ -1362,7 +1365,7 @@ void JournalOpen(bool isLong, ulong tk, const SSetup &s)
    int al     = (isLong ? 1 : -1) * g_htfTrend;
    j.trendReg = (al > 0) ? "WITH" : ((al < 0) ? "AGAINST" : "FLAT");
    j.hour     = ClockHour(j.tOpen);
-   if(isLong) g_jL = j; else g_jS = j;
+   if(g_jrnToAdd) g_jA = j; else if(isLong) g_jL = j; else g_jS = j;
 }
 
 void JrnUpd(SJrn &j, bool isLong, double bid, double ask)
@@ -1404,6 +1407,7 @@ void JournalClose(long posId, double pnl, ENUM_DEAL_REASON rs)
    string ex = (rs == DEAL_REASON_SL) ? "SL" : ((rs == DEAL_REASON_TP) ? "TP" : ((rs == DEAL_REASON_SO) ? "STOPOUT" : "EA"));
    if(g_jL.on && g_jL.posId == posId){ JrnWrite(g_jL, true,  pnl, ex); ClearJrn(g_jL); }
    else if(g_jS.on && g_jS.posId == posId){ JrnWrite(g_jS, false, pnl, ex); ClearJrn(g_jS); }
+   else if(g_jA.on && g_jA.posId == posId){ JrnWrite(g_jA, g_jA.entry < g_jA.sl0 ? false : true, pnl, ex); ClearJrn(g_jA); }
 }
 
 // Acknowledgement for the Agent: what the EA is ACTUALLY running with right now.
@@ -3073,7 +3077,8 @@ void ManageMomentum()
       if(PositionGetInteger(POSITION_MAGIC) != InpMagic || PositionGetString(POSITION_SYMBOL) != _Symbol) continue;
       bool isLong = (PositionGetInteger(POSITION_TYPE) == POSITION_TYPE_BUY);
       double bid = SymbolInfoDouble(_Symbol, SYMBOL_BID), ask = SymbolInfoDouble(_Symbol, SYMBOL_ASK);
-      if(isLong) JrnUpd(g_jL, true, bid, ask); else JrnUpd(g_jS, false, bid, ask);
+      if(g_jA.on && (long)PositionGetInteger(POSITION_IDENTIFIER) == g_jA.posId) JrnUpd(g_jA, isLong, bid, ask);
+      else if(isLong) JrnUpd(g_jL, true, bid, ask); else JrnUpd(g_jS, false, bid, ask);
       datetime tOpen = (datetime)PositionGetInteger(POSITION_TIME);
       datetime uOpen = ServerToUTC(tOpen), uNow = ServerToUTC(TimeCurrent());
       MqlDateTime d; TimeToStruct(uNow, d);
@@ -3095,6 +3100,43 @@ void ManageMomentum()
 long NYDayOf(datetime utc){ return ((long)UTCToClockMode(utc, CLOCK_NY7) - 7*3600) / 86400; }
 int  NYMinOf(datetime utc){ return (int)((((long)UTCToClockMode(utc, CLOCK_NY7) - 7*3600) % 86400) / 60); }
 int  EUMinOf(datetime utc){ return (int)(((long)UTCToClockMode(utc, CLOCK_EU) % 86400) / 60); }
+
+// research/pyramid.py (Dukascopy 2021-26): once an OPEN trade closed a bar +1R in profit, a second position with its stop
+// at the first entry earned +0.34R (DE30) / +0.67R (USTEC) per add-on, every year positive.
+void TryOpenAddOn()
+{
+   if(InpOpAddAtR <= 0 || CountMyPositions() != 1 || CountMyPendings() > 0) return;
+   ulong tk = 0;
+   for(int i = PositionsTotal() - 1; i >= 0; i--)
+   {
+      ulong t = PositionGetTicket(i);
+      if(PositionSelectByTicket(t) && PositionGetInteger(POSITION_MAGIC) == InpMagic && PositionGetString(POSITION_SYMBOL) == _Symbol){ tk = t; break; }
+   }
+   if(tk == 0 || !PositionSelectByTicket(tk)) return;
+   long day = NYDayOf(ServerToUTC((datetime)PositionGetInteger(POSITION_TIME)));
+   if(g_opAddDay == day) return;
+   bool isLong = (PositionGetInteger(POSITION_TYPE) == POSITION_TYPE_BUY);
+   double e = PositionGetDouble(POSITION_PRICE_OPEN), sl0 = PositionGetDouble(POSITION_SL);
+   double R = MathAbs(e - sl0); if(R <= 0) return;
+   double c = iClose(_Symbol, PERIOD_CURRENT, 1); int dir = isLong ? 1 : -1;
+   if(dir * (c - e) < InpOpAddAtR * R) return;
+   g_opAddDay = day;
+   double bid = SymbolInfoDouble(_Symbol, SYMBOL_BID), ask = SymbolInfoDouble(_Symbol, SYMBOL_ASK);
+   double entry = isLong ? ask : bid;
+   if(dir * (entry - e) <= MinStopDistance()){ CountDrop("op:add_too_close"); return; }
+   double sl = NormalizeDouble(e, g_digits);
+   double lot = CalcLot(isLong, entry, sl);
+   if(lot <= 0){ CountDrop("op:add_lot_zero"); return; }
+   if(!RiskMgrOK(RiskToStop(_Symbol, isLong, lot, entry, sl))){ CountDrop("op:add_risk_mgr"); return; }
+   string tag = InpComment + "|OPEN+";
+   bool ok = isLong ? trade.Buy(lot, _Symbol, 0.0, sl, 0.0, tag) : trade.Sell(lot, _Symbol, 0.0, sl, 0.0, tag);
+   if(!ok){ CountDrop("op:add_failed"); return; }
+   ulong nt = trade.ResultOrder();
+   if(nt == 0 || !PositionSelectByTicket(nt)) return;
+   g_fFill++;
+   SSetup js; ClearSetup(js); js.tag = tag; js.spread = ask - bid;
+   g_jrnToAdd = true; JournalOpen(isLong, nt, js); g_jrnToAdd = false;
+}
 
 void TryOpenRange()
 {
@@ -3271,6 +3313,7 @@ void OnTick()
    }
    if(InpEntryEngine == ENGINE_OPEN)
    {
+      TryOpenAddOn();
       TryOpenRange();
       return;
    }
