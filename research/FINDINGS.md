@@ -1,3 +1,46 @@
+# Vòng 2: cải tiến engine mở cửa châu Âu và thử mã mới (02/12/2026)
+
+Engine OPEN (v4.7, `InpEntryEngine = 4`): vùng giá 09:00–10:00 giờ Frankfurt; nến M5 đầu tiên đóng ngoài vùng trong 3 giờ
+sau đó → vào lệnh theo hướng phá, stop ở cạnh còn lại của vùng, không chốt lời, đóng lúc 15:55 giờ New York.
+Chọn cấu hình trên DEV (2021–2023), xem VAL (2024–11/2026) sau. Đơn vị R.
+
+## Cải tiến (Dukascopy DE30 / USTEC 2021–11/2026, `orb2.py`)
+| Biến thể | DE30 R/lệnh (DEV / VAL) | DD | USTEC R/lệnh (DEV / VAL) | DD |
+|---|---|---|---|---|
+| Gốc | +0,11 (+0,08 / +0,14) | 17R | +0,12 (+0,08 / +0,17) | 41R |
+| **Chỉ đánh theo xu hướng 20 ngày** | **+0,15 (+0,12 / +0,17)** | **11R** | **+0,22 (+0,22 / +0,22)** | **22R** |
+| Ngược xu hướng 20 ngày | +0,06 | 15R | +0,02 | 42R |
+| Stop ở giữa vùng | +0,17 | 35R | +0,18 | 53R |
+| Dời stop về hòa vốn / trailing | ≈ gốc | | ≈ gốc | |
+| Lệnh thứ hai (đảo chiều) | −0,07 | | −0,10 | |
+
+- Bộ lọc xu hướng ổn với mọi độ dài trung bình đã thử (10/20/50/100 ngày) → đưa vào EA v4.71 (`InpOpTrendDays = 20`,
+  mặc định bật; đặt 0 để tắt). Số lệnh giảm khoảng 45%.
+- Backtest MT5 (0,5% rủi ro, M1 OHLC), không lọc → có lọc:
+
+| Bộ test | Lệnh | R/lệnh | PF | DD% | Theo năm (có lọc) |
+|---|---|---|---|---|---|
+| DE30 Dukascopy 2021–11/2026 | 1280 → 737 | +0,14 → **+0,18** | 1,31 → 1,41 | 7,2 → 5,2 | 21 +0,06 · 22 +0,23 · 23 +0,04 · 24 +0,13 · 25 +0,37 · 26 +0,20 |
+| USTEC Dukascopy 2021–11/2026 | 1373 → 714 | +0,15 → **+0,26** | 1,18 → 1,32 | 19,0 → 15,8 | 21 +0,22 · 22 +0,37 · 23 +0,18 · 24 +0,57 · 25 +0,01 · 26 +0,19 |
+| DE30 Exness 2025–11/2026 | 420 → 241 | +0,10 → +0,16 | 1,21 → 1,38 | 7,5 → 5,4 | |
+| USTEC Exness | 455 → 233 | +0,12 → +0,13 | 1,15 → 1,16 | 19,7 → 12,5 | |
+| US30 Exness | 454 → 243 | +0,20 → +0,20 | 1,23 → 1,23 | 13,6 → 12,9 | |
+| US500 Exness | 451 → 249 | +0,07 → +0,05 | 1,08 → 1,05 | 15,8 → 14,0 | |
+
+  Lưu ý: terminal giữ danh sách input của bản EA đã nạp lúc khởi động, nên input mới không truyền được vào tester cho tới khi
+  khởi động lại terminal; vì vậy mặc định được đặt là 20.
+- Trên Exness 07/2025–11/2026 bộ lọc không giúp US30/US500 (US30 +0,18 → +0,12; US500 +0,09 → 0,00). Chỉ có 17 tháng dữ liệu.
+- Vùng hẹp (so với biên độ ngày) cho R/lệnh cao hơn nhưng 2023 lỗ trên DE30; thứ trong tuần là nhiễu. Không dùng.
+
+## Mã mới (Dukascopy 2021–11/2026)
+- Phá vùng mở cửa (giờ châu Âu 8:00/9:00, giờ New York 8:20/9:00/9:30) trên **XAUUSD, XAGUSD, USOIL, BTCUSD**: hòa hoặc lỗ
+  ở mọi phiên; XAGUSD lỗ rõ. Bộ lọc xu hướng chỉ kéo về gần hòa.
+- Dữ liệu Exness 17 tháng cho thấy ETH, USOIL (giờ châu Âu), EURUSD có lãi, nhưng trái với dữ liệu 6 năm của BTC/USOIL → không tin.
+- Engine trong ngày khác (`engines2.py`: động lượng trong ngày, fade dải Bollinger, RSI2, phá biến động): không có cấu hình
+  dương ở cả DEV và VAL cho kim loại/dầu/BTC.
+- Theo xu hướng nhiều ngày (`trend.py`, kênh N ngày, có tính swap): chỉ vàng phía mua có lãi, chủ yếu nhờ đợt tăng 2024–2025;
+  BTC, dầu, bạc, chỉ số hòa hoặc lỗ. Ít lệnh (2–4/tháng). Không dùng.
+
 # Nghiên cứu engine động lượng (27/11/2026)
 
 ## Engine (EA v4.6, `InpEntryEngine = 3`)

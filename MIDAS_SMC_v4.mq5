@@ -52,7 +52,7 @@
 //|  symbol, all inside [InpRiskMagicLo, InpRiskMagicHi].             |
 //+------------------------------------------------------------------+
 #property copyright "Built with Claude for Bean"
-#property version   "4.70"
+#property version   "4.71"
 #property strict
 
 #include <Trade/Trade.mqh>
@@ -77,6 +77,7 @@ input int    InpOpMinutes   = 60;      // Range length, minutes
 input int    InpOpLastMin   = 180;     // Breakout must come within this many minutes after the range
 input int    InpOpFlatNY    = 955;     // Flat at this New York minute of day (955 = 15:55)
 input double InpOpMaxSprR   = 30.0;    // Skip if spread > this % of the stop distance
+input int    InpOpTrendDays = 20;      // Trade only with the trend: close vs mean of the last N daily closes (0 = off)
 input group "=== MOMENTUM engine (large-body bar, hold to end of day) ==="
 input double InpMomK        = 2.0;     // Signal: closed bar body > K x ATR of the bar before it
 input double InpMomSL_ATR   = 3.0;     // Stop distance, x ATR
@@ -3091,6 +3092,14 @@ void TryOpenRange()
    int dir = (c > g_opHi) ? +1 : -1;
    g_opDone = d;
    g_fGrab++;
+   if(InpOpTrendDays > 0)
+   {
+      // research/orb2.py: breakouts against the 20-day mean were about break-even on DE30 and USTEC 2021-2026
+      double s = 0; int n = 0;
+      for(int k = 1; k <= InpOpTrendDays; k++){ double v = iClose(_Symbol, PERIOD_D1, k); if(v > 0){ s += v; n++; } }
+      if(n < InpOpTrendDays / 2){ CountDrop("op:trend_nodata"); return; }
+      if((c - s / n) * dir <= 0){ CountDrop("op:trend"); return; }
+   }
    if(dir > 0 && InpDirection == DIR_SHORT_ONLY) return;
    if(dir < 0 && InpDirection == DIR_LONG_ONLY)  return;
    if(CountMyPositions() > 0 || CountMyPendings() > 0){ CountDrop("op:busy"); return; }
