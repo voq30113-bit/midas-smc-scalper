@@ -52,7 +52,7 @@
 //|  symbol, all inside [InpRiskMagicLo, InpRiskMagicHi].             |
 //+------------------------------------------------------------------+
 #property copyright "Built with Claude for Bean"
-#property version   "4.71"
+#property version   "4.72"
 #property strict
 
 #include <Trade/Trade.mqh>
@@ -68,9 +68,14 @@ input string InpComment        = "MIDAS_v4";       // Order comment prefix (setu
 enum ENUM_DIR { DIR_BOTH=0, DIR_LONG_ONLY=1, DIR_SHORT_ONLY=2 };
 input ENUM_DIR InpDirection    = DIR_BOTH;         // Which side(s) may trade
 
-enum ENUM_ENGINE { ENGINE_SWEEP = 0, ENGINE_PULLBACK = 1, ENGINE_ORB = 2, ENGINE_MOM = 3, ENGINE_OPEN = 4 };
+enum ENUM_ENGINE { ENGINE_SWEEP = 0, ENGINE_PULLBACK = 1, ENGINE_ORB = 2, ENGINE_MOM = 3, ENGINE_OPEN = 4, ENGINE_SHOCK = 5 };
 input ENUM_ENGINE InpEntryEngine = ENGINE_SWEEP;    // SWEEP = liquidity grab -> MSS -> limit. PULLBACK = trend scalper. ORB = breakout of the overnight/Asia range
 
+input group "=== SHOCK engine (follow a large hourly move) ==="
+input double InpShkK        = 2.0;     // Signal: last hour's close-open > K x mean hourly range of the 24 hours before
+input int    InpShkHoldH    = 6;       // Hold this many hours, then close
+input double InpShkStop     = 1.5;     // Stop = this x mean hourly range of the last 24 hours
+input double InpShkMaxSprR  = 30.0;    // Skip if spread > this % of the stop distance
 input group "=== OPEN-RANGE engine (European open range breakout, hold to the NY close) ==="
 input int    InpOpStartEU   = 540;     // Range start, minutes after midnight Frankfurt time (540 = 09:00)
 input int    InpOpMinutes   = 60;      // Range length, minutes
@@ -341,6 +346,7 @@ int       g_k = 1;               // bar scale (M1 = 5)
 double    g_momSlow = 0;         // slow average of ATR (momentum engine volatility filter)
 long      g_opDay = -1, g_opDone = -1;   // open-range engine: NY day of the current range / of the day's trade
 double    g_opHi = 0, g_opLo = 0;
+datetime  g_shkBar = 0;                // shock engine: H1 bar already evaluated
 long      g_momDayL = -1, g_momDayS = -1;   // UTC day on which each side already had its signal
 long      g_orbDay = -1;
 int       g_orbCount = 0;
@@ -2600,7 +2606,7 @@ void ManageOne(ulong tk, bool isLong)
 void ManageMomentum();
 void ManagePositions()
 {
-   if(InpEntryEngine == ENGINE_MOM || InpEntryEngine == ENGINE_OPEN){ ManageMomentum(); return; }
+   if(InpEntryEngine == ENGINE_MOM || InpEntryEngine == ENGINE_OPEN || InpEntryEngine == ENGINE_SHOCK){ ManageMomentum(); return; }
    ulong tkL = GetPosByType(POSITION_TYPE_BUY);
    ulong tkS = GetPosByType(POSITION_TYPE_SELL);
    if(tkL == 0){ g_tkLong = 0;  g_doneLong = false; g_cutLong  = false; }
@@ -3058,6 +3064,7 @@ void ManageMomentum()
       MqlDateTime d; TimeToStruct(uNow, d);
       bool flat;
       if(InpEntryEngine == ENGINE_OPEN) flat = (NYDayOf(uNow) != NYDayOf(uOpen) || NYMinOf(uNow) >= InpOpFlatNY);
+      else if(InpEntryEngine == ENGINE_SHOCK) flat = ((long)(TimeCurrent() - tOpen) >= (long)InpShkHoldH * 3600);
       else flat = ((long)uNow / 86400 != (long)uOpen / 86400 || d.hour >= InpMomFlatUTC ||
          (long)(TimeCurrent() - tOpen) >= (long)InpMomMaxBars * PeriodSeconds(PERIOD_CURRENT));
       if(flat) trade.PositionClose(tk);
@@ -3117,6 +3124,57 @@ void TryOpenRange()
    string tag = InpComment + "|OPEN";
    bool ok = (dir > 0) ? trade.Buy(lot, _Symbol, 0.0, sl, 0.0, tag) : trade.Sell(lot, _Symbol, 0.0, sl, 0.0, tag);
    if(!ok){ CountDrop("op:order_failed"); return; }
+   ulong tk = GetPosByType(dir > 0 ? POSITION_TYPE_BUY : POSITION_TYPE_SELL);
+   if(tk == 0) return;
+   g_fArm++; g_fFill++;
+   RecordTrade();
+   RegisterNewPosition(dir > 0, R, 0.0);
+   SSetup js; ClearSetup(js); js.tag = tag; js.spread = spr;
+   JournalOpen(dir > 0, tk, js);
+}
+
+//==================================================================//
+//  PART 17f - SHOCK ENGINE                                          //
+//==================================================================//
+// Research (research/engines3.py, robust_shock.py, Dukascopy BTCUSD 2021-2026): after an hour that moved more than twice the
+// typical hourly range, BTC tended to keep going for the next hours. Market entry in the direction of that hour, stop 1.5 x the
+// mean hourly range, no target, close after InpShkHoldH hours. One position at a time.
+void TryShock()
+{
+   datetime h1 = iTime(_Symbol, PERIOD_H1, 1);
+   if(h1 == 0 || h1 == g_shkBar) return;
+   g_shkBar = h1;
+   double rng0 = 0, rng1 = 0; int n0 = 0, n1 = 0;
+   for(int k = 1; k <= 25; k++)
+   {
+      double r = iHigh(_Symbol, PERIOD_H1, k) - iLow(_Symbol, PERIOD_H1, k);
+      if(r <= 0) continue;
+      if(k >= 2){ rng0 += r; n0++; }          // the 24 hours before the signal hour
+      if(k <= 24){ rng1 += r; n1++; }         // the last 24 hours (stop size)
+   }
+   if(n0 < 20 || n1 < 20) return;
+   rng0 /= n0; rng1 /= n1;
+   double mv = iClose(_Symbol, PERIOD_H1, 1) - iOpen(_Symbol, PERIOD_H1, 1);
+   if(MathAbs(mv) <= InpShkK * rng0) return;
+   int dir = (mv > 0) ? +1 : -1;
+   g_fGrab++;
+   if(dir > 0 && InpDirection == DIR_SHORT_ONLY) return;
+   if(dir < 0 && InpDirection == DIR_LONG_ONLY)  return;
+   if(CountMyPositions() > 0 || CountMyPendings() > 0){ CountDrop("shk:busy"); return; }
+   if(HaltNow()){ CountDrop("shk:news_halt"); return; }
+   if(!DailyLimitsOK()){ CountDrop("shk:gate"); return; }
+   double R = InpShkStop * rng1;
+   double bid = SymbolInfoDouble(_Symbol, SYMBOL_BID), ask = SymbolInfoDouble(_Symbol, SYMBOL_ASK), spr = ask - bid;
+   if(R <= 0 || spr > InpShkMaxSprR/100.0*R){ CountDrop("shk:spread_vs_R"); return; }
+   R = MathMax(R, MinStopDistance());
+   double entry = (dir > 0) ? ask : bid;
+   double sl = NormalizeDouble(entry - dir * R, g_digits);
+   double lot = CalcLot(dir > 0, entry, sl);
+   if(lot <= 0){ CountDrop("shk:lot_zero"); return; }
+   if(!RiskMgrOK(RiskToStop(_Symbol, dir > 0, lot, entry, sl))){ CountDrop("shk:risk_mgr"); return; }
+   string tag = InpComment + "|SHOCK";
+   bool ok = (dir > 0) ? trade.Buy(lot, _Symbol, 0.0, sl, 0.0, tag) : trade.Sell(lot, _Symbol, 0.0, sl, 0.0, tag);
+   if(!ok){ CountDrop("shk:order_failed"); return; }
    ulong tk = GetPosByType(dir > 0 ? POSITION_TYPE_BUY : POSITION_TYPE_SELL);
    if(tk == 0) return;
    g_fArm++; g_fFill++;
@@ -3188,6 +3246,11 @@ void OnTick()
    if(InpEntryEngine == ENGINE_OPEN)
    {
       TryOpenRange();
+      return;
+   }
+   if(InpEntryEngine == ENGINE_SHOCK)
+   {
+      TryShock();
       return;
    }
 

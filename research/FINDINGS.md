@@ -1,3 +1,33 @@
+# Vòng 3: engine riêng cho BTC và dầu (02/12/2026)
+
+`engines3.py`, `robust_shock.py`; Dukascopy 2021–11/2026, chọn trên DEV (< 2024).
+
+## BTC
+| Ý tưởng | Kết quả |
+|---|---|
+| Xu hướng theo giờ trong ngày (giữ 1 giờ) | Không giờ nào thắng được chi phí (−0,04 đến −0,07R) |
+| Đánh ngược khoảng trống cuối tuần của CME | Lỗ ở mọi ngưỡng (−0,17 đến −0,27R) |
+| Phá vùng giá phiên Á (00–08 UTC) | Hòa |
+| Đánh ngược giờ biến động mạnh | Lỗ rõ (−0,22R) |
+| **SHOCK: theo giờ biến động mạnh** (giờ vừa đóng chạy > 2× biên độ giờ TB 24h; stop 1,5× biên độ giờ; giữ N giờ) | **Giữ 6h: +0,14R, DEV +0,16 / VAL +0,12, mọi năm dương, 12 lệnh/tháng. Giữ 12h: +0,23R** |
+
+- SHOCK ổn với k 2–3, giữ 3–24 giờ, cả mua lẫn bán. Không ổn khi stop rộng (2–3×) hoặc spread gấp đôi (+0,04R).
+- Cùng quy tắc trên mã khác: ETH (Exness 17 tháng) +0,17R; USTEC +0,06R; dầu 0; vàng, bạc âm. Hiệu ứng riêng của crypto.
+- Backtest MT5 trên Exness BTCUSD 2023–11/2026 (M1 OHLC, có swap và spread thật, 0,5% rủi ro):
+
+| Giữ | Lệnh | R/lệnh | PF | DD% | Theo năm |
+|---|---|---|---|---|---|
+| 6 giờ | 683 | +0,07 | 1,23 | 9,4 | 23 +0,01 · 24 +0,14 · 25 +0,04 · 26 +0,11 |
+| 12 giờ | 652 | +0,12 | 1,26 | 12,5 | 23 +0,04 · 24 +0,26 · 25 +0,13 · 26 +0,03 |
+
+  Thấp hơn Python khoảng 0,05–0,1R (swap, spread thật). Lợi thế mỏng. Backtest MT5 trên BTCUSD.D (Dukascopy) cho kết quả
+  vô lý (R/lệnh +1 đến +5) do thông số mã tùy chỉnh, đã bỏ.
+
+## Dầu (USOIL)
+Không có ý tưởng nào dương ở cả DEV và VAL: xu hướng theo giờ, theo/ngược giờ biến động mạnh, báo cáo EIA thứ Tư
+(theo: DEV +0,10 / VAL −0,11; ngược: DEV 0 / VAL +0,4), báo cáo API thứ Ba, đánh vào giờ chốt giá 14:30, phá vùng phiên Á,
+thứ trong tuần (mua thứ Sáu DEV +0,14 / VAL +0,01).
+
 # Vòng 2: cải tiến engine mở cửa châu Âu và thử mã mới (02/12/2026)
 
 Engine OPEN (v4.7, `InpEntryEngine = 4`): vùng giá 09:00–10:00 giờ Frankfurt; nến M5 đầu tiên đóng ngoài vùng trong 3 giờ
