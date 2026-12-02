@@ -52,7 +52,7 @@
 //|  symbol, all inside [InpRiskMagicLo, InpRiskMagicHi].             |
 //+------------------------------------------------------------------+
 #property copyright "Built with Claude for Bean"
-#property version   "4.72"
+#property version   "4.73"
 #property strict
 
 #include <Trade/Trade.mqh>
@@ -244,6 +244,7 @@ input bool   InpLongUsePremDisc= true;             // Longs only in discount
 input double InpLongDiscountPct= 0.50;             // How low in the range a long is allowed
 input bool   InpShortHTFStrict = true;             // Shorts require an HTF downtrend
 input bool   InpShortUsePremDisc= true;            // Shorts only in premium
+input double InpMinVolRatio    = 0.0;              // Skip a new setup when ATR < this x its own last-day mean (0 = off; journal LOW = 0.75)
 
 input group "=== Shock guard (news / flash moves) ==="
 input double InpSpikeRangeATR  = 3.0;              // A closed M5 bar with range >= this x ATR starts a pause (0 = off)
@@ -2264,6 +2265,16 @@ double OnTester()
 // Step 4: turn a confirmed setup into a resting limit order.
 bool ArmSetup(SSetup &s)
 {
+   if(InpMinVolRatio > 0)
+   {
+      // research: on gold, sweeps taken while ATR was below 0.75x its last-day mean lost money in 2021-2024 and 2025-2026
+      double vb[]; int vn = CopyBuffer(g_atrHandle, 0, 1, 288, vb);
+      if(vn >= 60)
+      {
+         double vs = 0; for(int i = 0; i < vn; i++) vs += vb[i];
+         if(vs > 0 && g_atr < InpMinVolRatio * vs / vn){ CountDrop("arm:low_vol"); return false; }
+      }
+   }
    double lo, hi;
    if(!ZoneFromLeg(s.dir, s.age + 1, s.sweepExt, lo, hi)){ CountDrop("arm:no_zone"); return false; }
    if(hi <= lo) return false;

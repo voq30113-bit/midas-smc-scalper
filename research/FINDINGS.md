@@ -1,3 +1,21 @@
+# Bot vàng XAUUSD: nghiên cứu sâu (02/12/2026)
+
+Engine quét thanh khoản v45 (cấu hình `final`). Lợi nhuận đến từ ít lệnh rất lớn (8–23R); 33–52% lệnh thắng; Dukascopy
+2021–26: 100 lệnh, +0,83R/lệnh, chuỗi thua dài nhất 15. Nhật ký cho thấy lệnh lúc biến động thấp (ATR < 0,75× trung bình
+ngày trước) lỗ ở cả 2021–24 (−0,67R) và 2025–26 (−0,28R) → thêm `InpMinVolRatio` vào EA v4.73 (chặn đặt lệnh mới).
+
+| XAUUSD | Lệnh | R/lệnh | Tổng R | DD |
+|---|---|---|---|---|
+| Dukascopy 2021–26: tắt / 0,6 / **0,75** / 0,9 | 100 / 89 / 64 / 42 | +0,83 / +0,99 / **+1,47** / +1,36 | 83 / 88 / **94** / 57 | 15 / 13 / **7** / 7 |
+| Exness 2025–26: tắt / 0,6 / **0,75** / 0,9 | 66 / 61 / 44 / 24 | +0,51 / +0,64 / **+0,76** / +0,63 | 34 / 39 / **34** / 15 | 7 / 6 / **6,5** / 6,7 |
+
+- Vùng 0,6–0,75 tốt hơn bản gốc ở cả hai nguồn và mọi năm (0,75 trên Dukascopy); 0,9 lọc quá tay.
+- XAUEUR / XAUGBP (chỉ 2026, ~20 lệnh): bộ lọc không giúp (XAUGBP 0,75: +0,63 → −0,26R) → giữ nguyên.
+- Lọc xu hướng khung lớn (`InpLong/ShortHTFStrict`): R/lệnh cao hơn nhưng số lệnh và tổng R giảm, lỗ 2021–22 → không dùng.
+- 3 bot vàng: ~15% lệnh trùng thời gian, cùng hướng, kết quả gần như giống hệt.
+- Monte Carlo (`risk_mc.py`, 1 năm, trừ 0,3–0,5R/lệnh): XAUUSD có lọc ở 1,5% → DD 95% ~15–17%, P(DD>20%) ~1%;
+  ở 2% → DD 95% ~20–22%. Bản gốc ở 2% → DD 95% 25–32%.
+
 # Vòng 4: dầu theo khung ngày (02/12/2026)
 
 `engines4.py`, ngày giao dịch dầu 18:00 → 17:00 giờ New York, Dukascopy USOIL 2021–11/2026. Không có ý tưởng nào đạt:
