@@ -8,5 +8,6 @@
  {"run": "x4_optb_ex_DE30", "label": "DE30 mở cửa EU + xu hướng v4.71", "magic": 580023},
  {"run": "x4_optb_ex_USTEC", "label": "USTEC mở cửa EU + xu hướng v4.71", "magic": 580024},
  {"run": "x3_op_ex_US30", "label": "US30 mở cửa EU v4.71", "magic": 580025},
- {"run": "x5_shk12h_ex_BTC", "label": "BTCUSD SHOCK 12h v4.72", "magic": 580026}
+ {"run": "x5_shk12h_ex_BTC", "label": "BTCUSD SHOCK 12h v4.72", "magic": 580026},
+ {"run": "x5_shk12h_ex_ETH", "label": "ETHUSD SHOCK 12h v4.72", "magic": 580027}
 ]
