@@ -3,6 +3,6 @@
  {"run": "x2_mom_smoke_US30", "label": "US30 động lượng v46", "magic": 580021},
  {"run": "x10_op_t20_ex_DE30", "label": "DE30 mở cửa EU + xu hướng v4.71 (0,5%)", "magic": 580023},
  {"run": "x10_op_t20_ex_USTEC", "label": "USTEC mở cửa EU + xu hướng v4.71 (0,5%)", "magic": 580024},
- {"run": "x5_shk12h_ex_BTC", "label": "BTCUSD SHOCK 12h v4.72", "magic": 580026},
- {"run": "x5_shk12h_ex_ETH", "label": "ETHUSD SHOCK 12h v4.72", "magic": 580027}
+ {"run": "x11_shk_f12_ex_BTC", "label": "BTCUSD SHOCK 12h lọc cuối tuần/20-24h v4.74 (0,5%)", "magic": 580026},
+ {"run": "x11_shk_f12_ex_ETH", "label": "ETHUSD SHOCK 12h lọc cuối tuần/20-24h v4.74 (0,5%)", "magic": 580027}
 ]
