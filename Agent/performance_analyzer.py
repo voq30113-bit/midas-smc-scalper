@@ -6,9 +6,34 @@ from collections import defaultdict
 COMMON = os.path.join(os.environ.get("APPDATA", ""), "MetaQuotes", "Terminal", "Common", "Files", "MIDAS")
 
 
+PUBLISHED = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "backtests", "published.json")
+
+
+def live_magics():
+    """Magics of the bots actually running (backtests/published.json is the list of deployed bots)."""
+    import json
+    try:
+        return {str(b["magic"]) for b in json.load(open(PUBLISHED, encoding="utf-8"))}
+    except (OSError, ValueError):
+        return None
+
+
+def live_journals():
+    """Live journals only: journal_<SYMBOL>_<MAGIC>.csv of a deployed magic. Strategy-tester runs write *_TEST.csv into the
+    same folder; reading those made every cycle judge the bots on backtest trades."""
+    mags = live_magics()
+    out = []
+    for p in glob.glob(os.path.join(COMMON, "journal_*.csv")):
+        name = os.path.basename(p)[:-4]
+        if name.endswith("_TEST"): continue
+        if mags is not None and name.rsplit("_", 1)[-1] not in mags: continue
+        out.append(p)
+    return out
+
+
 def load(paths=None):
     rows = []
-    for p in paths or glob.glob(os.path.join(COMMON, "journal_*.csv")):
+    for p in paths if paths is not None else live_journals():
         with open(p, newline="", encoding="utf-8", errors="replace") as f:
             for r in csv.DictReader(f):
                 try:

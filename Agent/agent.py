@@ -108,6 +108,11 @@ def cycle():
     state = json.load(open(STATE, encoding="utf-8")) if os.path.exists(STATE) else {"regimes": {}, "hyst": {}}
     now = datetime.datetime.now(datetime.timezone.utc)
     rows = pa.load(); health = pa.health(rows)
+    live = {b["symbol"] for b in BOTS}
+    state["health"] = {}                                          # rebuilt every cycle from live trades
+    for k in ("regimes", "hyst", "news", "last_decision", "spread_alerted"):
+        if isinstance(state.get(k), dict):
+            state[k] = {s: v for s, v in state[k].items() if s in live}   # drop bots that were switched off
     try:
         import mt5_client; mt5 = mt5_client.MT5()
     except Exception as e:
@@ -134,8 +139,10 @@ def cycle():
         h = health.get(sym, {"status": "insufficient", "n": 0})
         d = de.decide(sym, regime, h, [])
         state.setdefault("health", {})[sym] = h
-        if d.type != "hold":
+        last = state.setdefault("last_decision", {})
+        if d.type != "hold" and last.get(sym) != d.reason:          # log a health decision once, not every cycle
             append_log({"t": now.isoformat(), "bot": sym, "type": d.type, "reason": d.reason})
+        last[sym] = d.reason if d.type != "hold" else None
     state["updated_utc"] = now.strftime("%Y-%m-%d %H:%M:%S"); state["phase"] = 1; state["mode"] = "observe-only"
     json.dump(state, open(STATE, "w", encoding="utf-8"), indent=1)
     print(json.dumps({s: v.get("regime") for s, v in state["regimes"].items()}))
