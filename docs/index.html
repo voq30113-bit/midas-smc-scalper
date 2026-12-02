@@ -65,7 +65,24 @@ code{background:#0b1220;padding:1px 5px;border-radius:4px;font-size:12px}
 #gate.on{display:flex}#gate .box{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:22px;max-width:460px;width:100%}
 @media(max-width:800px){.app{flex-direction:column}.side{width:100%;height:auto;position:static;flex-direction:row;flex-wrap:wrap}.grp{display:none}.side .foot{display:none}.brand{width:100%}}
 .kpis .kpi{min-width:0}
-.grid3{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:14px;margin:10px 0;align-items:start}</style></head><body>
+.grid3{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:14px;margin:10px 0;align-items:start}
+.ponly{display:none}
+/* light palette used while printing the performance report (charts are re-rendered with it) */
+:root.pl{--bg:#fff;--side:#fff;--card:#fff;--bd:#d5dae3;--fg:#111827;--m:#5b6475;--ac:#1d4ed8;--g:#15803d;--r:#b91c1c;--y:#b45309}
+:root.pl body{background:#fff}:root.pl .tag.s{background:#e7f6ec}:root.pl .tag.c{background:#fbeaea}:root.pl .tag.n{background:#fdf3e1}
+:root.pl input,:root.pl select{background:#fff}
+@page{size:A4 landscape;margin:10mm}
+@media print{
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ body{background:#fff;font-size:12px}
+ #gate,.side,.demo,.ticker,.ttl,.noprint,#drop,#pf>p.m:first-child{display:none!important}
+ .app{display:block}main{padding:0;max-width:none}
+ section{display:none!important}section#pf{display:block!important}
+ .ponly{display:block}
+ .card,.kpi,svg,table,tr{break-inside:avoid}h3{break-after:avoid}
+ .grid2{grid-template-columns:1fr 1fr}.grid3{grid-template-columns:1fr 1fr 1fr}.kpis{grid-template-columns:repeat(7,1fr)}
+ .wrap{overflow:visible}select{border:0;appearance:none;padding:0}
+}</style></head><body>
 <div id="gate"><div class="box">
 <div class="brand" style="padding:0 0 8px">MIDAS Control</div>
 <p class="m" style="margin:0 0 10px">Nhập mật khẩu để mở dữ liệu hiệu suất. Dữ liệu được mã hóa AES-256 và chỉ giải mã trong trình duyệt của bạn; mật khẩu không gửi đi đâu.</p>
@@ -143,6 +160,8 @@ code{background:#0b1220;padding:1px 5px;border-radius:4px;font-size:12px}
 <section id="pf">
 <p class="m">Báo cáo hiệu suất. Dữ liệu tự nạp từ <code>data/performance.json</code> (Agent cập nhật bằng <code>Agent/publish_performance.py --push</code>). Bạn cũng có thể kéo thả thêm <code>journal_*.csv</code> để xem tạm; file kéo thả không được lưu.</p>
 <div class="drop" id="drop">Kéo thả CSV vào đây hoặc <input type="file" id="f" multiple accept=".csv"></div>
+<div class="noprint" style="margin:10px 0"><button class="btn p" id="pdfbtn">Xuất PDF</button> <span class="m" style="font-size:13px">Mở hộp thoại in, chọn "Lưu dưới dạng PDF". Báo cáo in theo bộ lọc đang chọn.</span></div>
+<div class="ponly" id="phead"></div>
 <div id="pout"></div>
 </section>
 

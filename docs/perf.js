@@ -229,5 +229,25 @@
   window.perfData = () => DATA;
   window.perfSet = d => { DATA = Object.assign({ trades: [], runs: [], status: [], generated_utc: "" }, d); document.dispatchEvent(new Event("midas-data")); render(); };
   window.perfRender = render;
+
+  /* ---------- PDF export: light palette, re-render the charts with it, print, restore ---------- */
+  let savedTitle = null;
+  function toPrint() {
+    if (savedTitle !== null) return;
+    savedTitle = document.title;
+    const d = new Date().toISOString().slice(0, 10);
+    document.title = "MIDAS hieu suat " + d;
+    const ph = $("#phead");
+    if (ph) ph.innerHTML = `<h1 style="margin:0 0 4px;font-size:20px">MIDAS — Báo cáo hiệu suất</h1><div class=m style="margin-bottom:8px">Xuất ngày ${d} · dữ liệu cập nhật ${DATA.generated_utc || "—"} UTC · nguồn: ${VIEW.run === "ALL" ? "tất cả" : VIEW.run} · bot: ${VIEW.bot === "ALL" ? "tất cả" : VIEW.bot}</div>`;
+    document.documentElement.classList.add("pl"); render();
+  }
+  function fromPrint() {
+    if (savedTitle === null) return;
+    document.title = savedTitle; savedTitle = null;
+    document.documentElement.classList.remove("pl"); render();
+  }
+  window.addEventListener("beforeprint", toPrint);
+  window.addEventListener("afterprint", fromPrint);
+  document.addEventListener("click", e => { if (e.target && e.target.id === "pdfbtn") { toPrint(); setTimeout(() => window.print(), 50); } });
   render();
 })();
