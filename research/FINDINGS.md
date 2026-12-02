@@ -1,3 +1,19 @@
+# Bot US30 quét thanh khoản: nghiên cứu sâu (02/12/2026)
+
+Bot 580020 (v45, cấu hình của vàng, 0,5%). Bằng chứng ban đầu chỉ là 24 lệnh Exness 2025–26 (+0,72R, t 1,5).
+Backtest MT5 dài hơn (M1 OHLC, cấu hình như bot đang chạy):
+
+| Bộ test | Lệnh | R/lệnh | Theo năm |
+|---|---|---|---|
+| US30 Exness 2022–11/2026 | 38 | +0,42 (t 1,4) | 22 −0,27 · 23 −0,13 · 24 −0,67 · 25 +0,87 · 26 +0,88 |
+| US500 Exness 2022–11/2026 | 40 | −0,03 | 22 −0,40 · 23 −0,79 · 24 +0,09 · 25 +0,69 · 26 −0,14 |
+| USTEC Dukascopy 2021–11/2026 | 74 | **−0,36 (t −2,6)** | lỗ 5/6 năm |
+
+- Lợi thế trên US30 chỉ xuất hiện 2025–26; trước đó lỗ, và trên hai chỉ số Mỹ khác engine này lỗ hoặc hòa.
+- Lọc biến động thấp (0,75) gần như không đổi gì trên chỉ số.
+- Kết luận: không có bằng chứng bền cho engine quét thanh khoản trên chỉ số Mỹ → không tăng rủi ro; đề xuất tắt
+  hoặc hạ về mức thử 0,25%.
+
 # Bot vàng XAUUSD: nghiên cứu sâu (02/12/2026)
 
 Engine quét thanh khoản v45 (cấu hình `final`). Lợi nhuận đến từ ít lệnh rất lớn (8–23R); 33–52% lệnh thắng; Dukascopy
