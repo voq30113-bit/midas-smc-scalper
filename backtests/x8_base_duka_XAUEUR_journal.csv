@@ -1,0 +1,2 @@
+close_utc,open_utc,symbol,profile,magic,tag,dir,lot,entry,sl,r_price,r_atr,atr,spread,spread_r_pct,pnl_money,pnl_r,mfe_r,mae_r,hold_min,exit,tp1,htf,vol_regime,trend_regime,clock_hour,balance_after
+2026-02-06 12:51:20,2026-02-06 12:38:30,XAUEUR.D,GOLD,580901,MIDAS_v4|SWPIV,S,0.03,4147.091,4160.142,13.051,1.645,7.936,2.304,17.65,-46.18,-1.000,0.010,0.931,12,SL,0,0,LOW,FLAT,14,4953.82
