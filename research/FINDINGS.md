@@ -1,3 +1,11 @@
+# Vòng 7: khung M30 / H1 / H4 (02/12/2026)
+
+`tf.py`: 8 engine (Donchian 20/55, hồi về EMA20 theo EMA20/50, RSI14 đảo chiều theo EMA200, theo nến lớn giữ 6/12 nến,
+phá nén Bollinger) × 3 khung × 8 mã, Dukascopy 2021–11/2026, có spread và swap. 128/160 cấu hình hòa hoặc lỗ.
+Chỉ đạt (DEV t > 1,5 và VAL > 0): **BTC H1 theo nến lớn** (+0,18 / +0,22R) — chính là engine SHOCK đang chạy.
+Gần đạt nhưng không đủ: USTEC / DE30 H1 theo nến lớn (+0,09R, t 1,7), vàng H4 Donchian 55 (+0,18R, 197 lệnh, t 1,1),
+vàng H4 hồi về EMA (+0,15R, chỉ nhờ 2025), USTEC M30 phá nén (+0,10R, DD 33R).
+
 # Vòng 6: khung ngày / swing (02/12/2026)
 
 `swing.py`, nến ngày từ Dukascopy 2021–11/2026, có spread và swap qua đêm (chỉ số 0,015%/đêm, vàng 0,02%, BTC 0,06%).
