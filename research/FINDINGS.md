@@ -1,3 +1,16 @@
+# Bot động lượng US30 / US500: kiểm 2022–2026 (02/12/2026)
+
+Backtest MT5 Exness 01/2022–11/2026, cấu hình probe đang chạy (v46, K 2, stop 3 ATR, lọc ATR ≥ trung bình dài):
+
+| Bot | Lệnh | R/lệnh | DD | Theo năm |
+|---|---|---|---|---|
+| US30 | 489 | +0,12 (t 1,3) | 21R | 22 +0,06 · 23 +0,16 · 24 −0,29 · 25 +0,18 · 26 +0,19 |
+| US500 | 490 | +0,01 | 46R | 22 −0,30 · 23 −0,28 · 24 +0,09 · 25 +0,16 · 26 +0,09 |
+
+- Trước 2025: US30 ≈ 0 (159 lệnh), US500 −0,15R (194 lệnh); không tách theo biến động hay hướng nào sửa được.
+- Khớp với Dukascopy USTEC/DE30 2021–25: lợi thế chỉ xuất hiện từ 2024–25 (hiệu ứng giai đoạn).
+- Đề xuất: tắt US500; US30 giữ 0,25% làm bot thử với điều kiện dừng, hoặc tắt.
+
 # Bot XAUEUR / XAUGBP: kiểm 6 năm bằng giá tổng hợp (02/12/2026)
 
 Exness chỉ có lịch sử từ 07/2025 (bằng chứng cũ: 21–28 lệnh, toàn bộ lãi từ một lệnh +14,5R trùng với XAUUSD).
