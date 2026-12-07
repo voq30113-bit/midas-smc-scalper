@@ -24,3 +24,4 @@
 !research/*.py
 !research/*.md
 !research/*.txt
+tools/midas_local_server.log

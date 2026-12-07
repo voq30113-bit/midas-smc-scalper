@@ -52,7 +52,7 @@
 //|  symbol, all inside [InpRiskMagicLo, InpRiskMagicHi].             |
 //+------------------------------------------------------------------+
 #property copyright "Built with Claude for Bean"
-#property version   "4.76"
+#property version   "4.77"
 #property strict
 
 #include <Trade/Trade.mqh>
@@ -87,6 +87,7 @@ input int    InpOpLastMin   = 180;     // Breakout must come within this many mi
 input int    InpOpFlatNY    = 955;     // Flat at this New York minute of day (955 = 15:55)
 input double InpOpMaxSprR   = 30.0;    // Skip if spread > this % of the stop distance
 input int    InpOpTrendDays = 20;      // Trade only with the trend: close vs mean of the last N daily closes (0 = off)
+input double InpOpBE_R      = 0.0;     // Move the stop to the entry once a bar closes this many R in profit (0 = off)
 input double InpOpAddAtR    = 0.0;     // Add a second equal-risk position when a bar closes this many R in profit; its stop = first entry (0 = off)
 input group "=== MOMENTUM engine (large-body bar, hold to end of day) ==="
 input double InpMomK        = 2.0;     // Signal: closed bar body > K x ATR of the bar before it
@@ -3082,6 +3083,16 @@ void ManageMomentum()
       datetime tOpen = (datetime)PositionGetInteger(POSITION_TIME);
       datetime uOpen = ServerToUTC(tOpen), uNow = ServerToUTC(TimeCurrent());
       MqlDateTime d; TimeToStruct(uNow, d);
+      if(InpEntryEngine == ENGINE_OPEN && InpOpBE_R > 0)
+      {  // research (Exness 2025-26 bars and Dukascopy 2021-26): on USTEC, +1R breakeven cut give-backs without costing edge
+         double po = PositionGetDouble(POSITION_PRICE_OPEN), psl = PositionGetDouble(POSITION_SL); int pd = isLong ? 1 : -1;
+         if(psl > 0 && pd * (psl - po) < 0)
+         {
+            double R0 = MathAbs(po - psl), c1 = iClose(_Symbol, PERIOD_CURRENT, 1);
+            if(pd * (c1 - po) >= InpOpBE_R * R0 && pd * ((isLong ? bid : ask) - po) > MinStopDistance())
+               trade.PositionModify(tk, NormalizeDouble(po, g_digits), PositionGetDouble(POSITION_TP));
+         }
+      }
       bool flat;
       if(InpEntryEngine == ENGINE_OPEN) flat = (NYDayOf(uNow) != NYDayOf(uOpen) || NYMinOf(uNow) >= InpOpFlatNY);
       else if(InpEntryEngine == ENGINE_SHOCK) flat = ((long)(TimeCurrent() - tOpen) >= (long)InpShkHoldH * 3600);
