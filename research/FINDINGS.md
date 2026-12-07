@@ -1,3 +1,17 @@
+# Bot vàng: chốt một phần thay vì chỉ dùng thang stop (07/12/2026)
+
+Lệnh thật đầu tiên (07/12) lên +2,18R rồi đóng +0,01R. Backtest: lệnh từng lãi ≥ +2R đóng ≤ +0,1R ở 39% (Exness 2025–26)
+và 15% (Dukascopy 2021–26). Thử `InpUseRunner=true` (chốt một phần ở vùng thanh khoản đầu tiên ≥ 1,5R, phần còn lại hòa vốn
+và chạy theo thang stop), lọc biến động 0,75, MT5:
+
+| Bộ test | Hiện tại (không chốt) | Chốt 33% | Chốt 50% |
+|---|---|---|---|
+| Dukascopy 2021–26: tổng R / DD% / thắng | **+94R** / 7,2% / 39% | +72R / 6,5% / 56% | +55R / 8,1% / 56% |
+| Exness 2025–26: tổng R / DD% / thắng | +33,6R / 7,8% / 55% | +33,8R / 5,7% / 71% | +33,7R / 6,5% / 71% |
+
+Chốt một phần làm đường vốn mượt hơn và thắng nhiều hơn, nhưng trên 6 năm mất 24–41% lợi nhuận vì cắt bớt các lệnh chạy
+xa (+13 đến +23R). Trên Exness 2025–26 tổng lãi như nhau. Giữ cách hiện tại; chốt 33% là phương án dung hòa nếu ưu tiên mượt.
+
 # Danh mục 6 bot: tương quan và mức rủi ro (02/12/2026)
 
 `portfolio.py`: lãi lỗ theo ngày từ backtest (01/2023–11/2026), Monte Carlo theo khối 20 ngày (giữ tương quan giữa bot).
