@@ -1,3 +1,18 @@
+# Điểm SL có hay bị quét không (07/12/2026, Exness)
+
+Lệnh thua −1R, nến Exness 07/2025–12/2026: sau khi dính SL giá quay lại giá vào 15–86% (vàng 86%, US30 60%, USTEC 57%),
+lên +1R 1–50%; trong giờ sau SL giá vượt tiếp trung vị 0,34–1,92R (vàng 1,92R → không phải quét râu).
+Nới stop (rủi ro/lệnh giữ nguyên nên khối lượng nhỏ đi):
+
+| Bot | Hiện tại | Nới stop |
+|---|---|---|
+| XAUUSD (MT5, đệm 0,25 ATR) | +63R, DD 7,8R | đệm 0,5 ATR: +49R; 0,75 ATR: +15R, DD 12,5R |
+| US30 động lượng (MT5, 3 ATR) | +65R | 3,5 ATR: +48R; 4 ATR: +31R |
+| USTEC / DE30 (nến Exness) | +0,19 / +0,14R/lệnh | +15–50%: +0,11–0,19 / +0,08–0,12R |
+| BTC / ETH (nến Exness) | +0,18 / +0,41R/lệnh | 1,8–2,2× biên độ giờ: +0,10–0,15 / +0,22–0,29R |
+
+Kết luận: không bot nào có lợi khi nới stop; giữ nguyên.
+
 # Rà soát kiểu "trả lại lợi nhuận" ở các bot khác (07/12/2026, ưu tiên Exness)
 
 Từ nhật ký backtest Exness: lệnh từng lãi ≥ +2R rồi đóng ≤ +0,1R — USTEC 37% (74/199), US30 động lượng 19%, BTC 9%, ETH 7%,
