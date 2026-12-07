@@ -1,3 +1,17 @@
+# Rà soát kiểu "trả lại lợi nhuận" ở các bot khác (07/12/2026, ưu tiên Exness)
+
+Từ nhật ký backtest Exness: lệnh từng lãi ≥ +2R rồi đóng ≤ +0,1R — USTEC 37% (74/199), US30 động lượng 19%, BTC 9%, ETH 7%,
+DE30 3%, vàng (đã chốt 33%) 0%. Chốt lời cố định (1–3R) hay chốt 33% ở 1–3R đều làm tổng R giảm ở mọi bot.
+Dời stop về hòa vốn sau +1/1,5/2R (nến Exness 07/2025–11/2026): USTEC +0,14 → +0,19R (DD 23 → 20R), DE30 kém đi chút,
+BTC/ETH kém đi (ETH +0,41 → +0,30R). EA v4.77 `InpOpBE_R`; MT5 Exness 2022–26:
+
+| | Không BE | BE ở +1R |
+|---|---|---|
+| USTEC | +121R, PF 1,28, DD 12,6%, lãi $3.762 | +121R, **PF 1,42, DD 11,7%**, lãi $3.829 |
+| DE30 | +75R, PF 1,28, DD 6,6% | +72R, PF 1,29, DD 6,7% |
+
+USTEC: cùng lãi, đường vốn mượt hơn → nên bật. DE30, BTC, ETH, US30: giữ nguyên.
+
 # Bot vàng: chốt một phần thay vì chỉ dùng thang stop (07/12/2026)
 
 Lệnh thật đầu tiên (07/12) lên +2,18R rồi đóng +0,01R. Backtest: lệnh từng lãi ≥ +2R đóng ≤ +0,1R ở 39% (Exness 2025–26)
