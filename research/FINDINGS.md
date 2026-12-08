@@ -1,3 +1,18 @@
+# Vàng: SL rộng thêm, giữ nguyên lot (08/12/2026, MT5 Exness 2022–05/12/2026)
+
+Lệnh SELL 08/12 bị quét: giá vượt SL 0,15R ($0,86) rồi rơi tới +2,17R. Thử v4.78 `InpSLExtraR`: đặt SL xa thêm x·R
+nhưng lot vẫn tính theo SL gốc (lệnh thua mất 1+x R), TP/ladder vẫn theo R gốc.
+
+| SL thêm | Lợi nhuận | PF | DD | Lệnh thua được cứu |
+|---|---|---|---|---|
+| 0 (hiện tại) | $5.752 | 2,41 | 12,3% | – |
+| +0,10R | $5.096 | 2,19 | 13,8% | 0 |
+| +0,15R | $4.846 | 2,09 | 14,6% | 0 |
+| +0,25R | $4.439 | 1,95 | 16,3% | 1 |
+
+Gần như không lệnh thua nào được cứu: lệnh thua của vàng là giá đi thật, phần SL thêm chỉ làm mỗi lệnh thua mất nhiều hơn.
+Giữ nguyên. Lệnh 08/12 là trường hợp hiếm.
+
 # Điểm SL có hay bị quét không (07/12/2026, Exness)
 
 Lệnh thua −1R, nến Exness 07/2025–12/2026: sau khi dính SL giá quay lại giá vào 15–86% (vàng 86%, US30 60%, USTEC 57%),

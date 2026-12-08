@@ -52,7 +52,7 @@
 //|  symbol, all inside [InpRiskMagicLo, InpRiskMagicHi].             |
 //+------------------------------------------------------------------+
 #property copyright "Built with Claude for Bean"
-#property version   "4.77"
+#property version   "4.78"
 #property strict
 
 #include <Trade/Trade.mqh>
@@ -185,6 +185,7 @@ input group "=== STEP 4 - The entry (limit order in the zone) - all distances in
 input double InpZoneEntryFrac  = 0.30;             // 0 = proximal edge (fills most), 0.5 = FVG midpoint
 input bool   InpZoneFallbackOB = true;             // If the leg left no qualifying FVG, use the order block
 input double InpSLBufferATR    = 0.25;             // Stop beyond the swept extreme, x ATR
+input double InpSLExtraR        = 0.0;              // Sweep: place the stop this many R further out, lot still sized on the normal stop (0 = off)
 input double InpMaxSL_ATR      = 2.20;             // Reject the setup if the stop is wider than this x ATR (profile default)
 input int    InpArmExpiryBars  = 10;               // Cancel the resting limit after N M5 bars
 input bool   InpRequirePool    = true;             // Reject unless a real pool sits >= InpMinTP1_R away
@@ -2340,6 +2341,7 @@ bool ArmSetup(SSetup &s)
 
    double lot = CalcLot(s.dir > 0, entry, sl);
    if(lot <= 0){ CountDrop("arm:lot_zero"); return false; }
+   if(InpSLExtraR > 0) sl -= s.dir * InpSLExtraR * R;   // extra room against shallow stop-runs; targets stay on the normal R
 
    entry = NormalizeDouble(entry, g_digits);
    sl    = NormalizeDouble(sl,    g_digits);
