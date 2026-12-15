@@ -75,3 +75,22 @@ Cả hai bên mua và bán. Cùng một nến M1 chạm cả SL lẫn TP thì t�
 **Ngưỡng đạt (cho từng mô hình, trên USTEC train):** ≥150 lệnh, trung bình ≥ +0,10R sau spread, PF ≥ 1,15;
 lớn hơn bách phân vị 95 của 200 lần chạy placebo (nến kích hoạt được chọn ngẫu nhiên trong cửa sổ 10 nến, giữ nguyên các quy tắc khác);
 US30 train trung bình > 0. Hold-out: trung bình ≥ +0,05R và ≥ 50% mức của train. Không chỉnh tham số sau khi xem kết quả hold-out.
+
+## Kết quả test proxy (16/12/2026) — KHÔNG ĐẠT, hold-out không mở
+
+Dữ liệu: M1 Exness dump từ Strategy Tester (2022-01-03 → 2026-12-12, đủ ngày, chỉ trống ngày lễ). Train 2022-01-01 → 2025-06-30, đúng tham số đã đăng ký, 200 placebo.
+
+| Mã | Mô hình | Lệnh | avgR | PF | Placebo p95 | Đạt? |
+|---|---|---|---|---|---|---|
+| USTEC | 1 (trend NY) | 70 | −0,118 | 0,79 | +0,014 | không (thiếu lệnh, âm, thua placebo) |
+| USTEC | 2 (hồi London) | 9 | +0,685 | 2,54 | +0,373 | không (9 lệnh ≪ 150) |
+| US30 | 1 | 86 | −0,102 | 0,82 | +0,033 | không |
+| US30 | 2 | 12 | −0,072 | 0,88 | +0,031 | không |
+| DE30 (tham khảo) | 1 / 2 | 11 / 2 | −0,645 / −1,0 | | | không |
+
+Mô hình 1 còn tệ hơn trung vị placebo (vào ngẫu nhiên trong cùng cửa sổ): bộ kích hoạt "nến volume tick ≥2× + đóng cửa mạnh"
+không thêm gì so với ngẫu nhiên. Mô hình 2 trên USTEC dương nhưng 9 lệnh trong 3,5 năm là nhiễu, và US30 âm.
+Theo đăng ký trước: dừng, không chỉnh tham số, không mở hold-out.
+
+Kết luận: khung AMT (value area, LVN, POC) dựng từ volume tick của CFD không tạo được lợi thế. Điều này không bác bỏ
+order flow thật (delta, big trades, absorption) — thứ proxy này không đo được.

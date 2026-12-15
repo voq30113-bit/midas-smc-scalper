@@ -1,3 +1,8 @@
+# AMT / order flow proxy (Fabio Valentino) — không đạt (16/12/2026)
+
+Test đã đăng ký trước trên M1 Exness 2022–06/2025: USTEC mô hình 1: 70 lệnh, −0,118R, PF 0,79 (thua cả placebo);
+mô hình 2: 9 lệnh. US30: −0,102R / −0,072R. Hold-out không mở. Chi tiết: research/ORDERFLOW_FABIO.md.
+
 # Backtest tick thật vs M1 OHLC (16/12/2026, MT5 Exness 05/01–13/12/2026, binary live)
 
 | Bot | OHLC | Tick thật | Lệnh khác nhau |
@@ -6,7 +11,8 @@
 | TITAN US30 | $479, PF 1,31 | $459, PF 1,30 | 14/07 12:30 UTC: SL trượt −1,67R |
 | BASTION DE30 | $602, PF 1,33 | $589, PF 1,33 | không có |
 | VECTOR USTEC | $314, PF 1,20 | $272, PF 1,17 | 11/02 SL trượt −1,44R; 12/08 BE thành −0,30R |
-| TEMPEST/ZEPHYR | chưa chạy | | |
+| TEMPEST BTC | $388, PF 1,37 | $390, PF 1,37 | gần như trùng |
+| ZEPHYR ETH | $724, PF 1,51 | $714, PF 1,50 | gần như trùng |
 
 Cùng một danh sách lệnh ở mọi mã. OHLC chỉ sai ở giây ra tin (khớp đẹp giả) và trượt SL/BE.
 Agent đã chặn quanh giờ tin nên live ít gặp; PF vàng thực tế nên tính khoảng 2,8.
