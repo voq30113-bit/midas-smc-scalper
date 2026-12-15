@@ -52,7 +52,7 @@
 //|  symbol, all inside [InpRiskMagicLo, InpRiskMagicHi].             |
 //+------------------------------------------------------------------+
 #property copyright "Built with Claude for Bean"
-#property version   "4.78"
+#property version   "4.79"
 #property strict
 
 #include <Trade/Trade.mqh>
@@ -1313,6 +1313,8 @@ bool RiskMgrOK(double newRisk)
 //  PART 5c - TRADE JOURNAL + STATUS (read by Python / the Agent)     //
 //==================================================================//
 bool JrnEnabled(){ return InpJournal && (!MQLInfoInteger(MQL_TESTER) || InpJournalTester); }
+// optimisation agents run side by side: each keeps its journal in its own sandbox, OnTester ships it as a frame
+int  JrnCF(){ return MQLInfoInteger(MQL_OPTIMIZATION) ? 0 : FILE_COMMON; }
 
 string JrnFile()
 {
@@ -1329,8 +1331,8 @@ string UtcStr(datetime srv)
 void JournalInit()
 {
    if(!JrnEnabled()) return;
-   FolderCreate(InpJournalDir, FILE_COMMON);
-   if(MQLInfoInteger(MQL_TESTER) && FileIsExist(JrnFile(), FILE_COMMON)) FileDelete(JrnFile(), FILE_COMMON);
+   FolderCreate(InpJournalDir, JrnCF());
+   if(MQLInfoInteger(MQL_TESTER) && FileIsExist(JrnFile(), JrnCF())) FileDelete(JrnFile(), JrnCF());
 }
 
 // Volatility regime = ATR now vs its own last day (288 M5 bars).
@@ -1381,7 +1383,7 @@ void JrnUpd(SJrn &j, bool isLong, double bid, double ask)
 
 void JrnWrite(SJrn &j, bool isLong, double pnl, string exitTxt)
 {
-   int h = FileOpen(JrnFile(), FILE_READ|FILE_WRITE|FILE_TXT|FILE_ANSI|FILE_COMMON|FILE_SHARE_READ|FILE_SHARE_WRITE);
+   int h = FileOpen(JrnFile(), FILE_READ|FILE_WRITE|FILE_TXT|FILE_ANSI|JrnCF()|FILE_SHARE_READ|FILE_SHARE_WRITE);
    if(h == INVALID_HANDLE){ PrintFormat("JOURNAL: cannot open %s (err %d)", JrnFile(), GetLastError()); return; }
    if(FileSize(h) == 0)
       FileWriteString(h, "close_utc,open_utc,symbol,profile,magic,tag,dir,lot,entry,sl,r_price,r_atr,atr,spread,spread_r_pct,"
@@ -2263,7 +2265,7 @@ void PrintFunnel()
 }
 
 // Optimisation score: edge x sqrt(trades) / drawdown. Rewards a real edge AND frequency; zero below 20 trades or without profit.
-double OnTester()
+double MidasScore()
 {
    double n  = TesterStatistics(STAT_TRADES);
    double pf = TesterStatistics(STAT_PROFIT_FACTOR);
@@ -2271,6 +2273,49 @@ double OnTester()
    if(n < 20 || TesterStatistics(STAT_PROFIT) <= 0) return 0.0;
    return (pf - 1.0) * MathSqrt(n) / (1.0 + dd/20.0);
 }
+
+void JrnSendFrame()
+{
+   if(!MQLInfoInteger(MQL_OPTIMIZATION) || !JrnEnabled() || !FileIsExist(JrnFile())) return;
+   int h = FileOpen(JrnFile(), FILE_READ|FILE_BIN|FILE_SHARE_READ|FILE_SHARE_WRITE);
+   if(h == INVALID_HANDLE) return;
+   uchar buf[];
+   FileReadArray(h, buf, 0, (int)FileSize(h));
+   FileClose(h);
+   if(ArraySize(buf) > 0) FrameAdd("jrn", 0, 0.0, buf);
+}
+
+double OnTester(){ double sc = MidasScore(); JrnSendFrame(); return sc; }
+
+// Terminal side of an optimisation: write each pass's journal + its inputs to Common\Files\<JournalDir>\opt\<sym>_<magic>\
+string g_optDir = "";
+void OnTesterInit()
+{
+   g_optDir = InpJournalDir + "\\opt\\" + _Symbol + "_" + (string)InpMagic;
+   FolderCreate(InpJournalDir, FILE_COMMON);
+   FolderCreate(InpJournalDir + "\\opt", FILE_COMMON);
+   FolderCreate(g_optDir, FILE_COMMON);
+}
+
+void OnTesterPass()
+{
+   ulong pass; string name; long id; double val; uchar data[];
+   while(FrameNext(pass, name, id, val, data))
+   {
+      if(name != "jrn") continue;
+      string base = g_optDir + "\\pass_" + (string)pass;
+      int h = FileOpen(base + ".csv", FILE_WRITE|FILE_BIN|FILE_COMMON);
+      if(h != INVALID_HANDLE){ FileWriteArray(h, data); FileClose(h); }
+      string prm[]; uint np = 0;
+      if(FrameInputs(pass, prm, np))
+      {
+         h = FileOpen(base + ".params", FILE_WRITE|FILE_TXT|FILE_ANSI|FILE_COMMON);
+         if(h != INVALID_HANDLE){ for(uint i = 0; i < np; i++) FileWriteString(h, prm[i] + "\r\n"); FileClose(h); }
+      }
+   }
+}
+
+void OnTesterDeinit(){ OnTesterPass(); }
 
 // Step 4: turn a confirmed setup into a resting limit order.
 bool ArmSetup(SSetup &s)

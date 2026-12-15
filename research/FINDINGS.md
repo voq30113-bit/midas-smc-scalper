@@ -1,3 +1,25 @@
+# Backtest tick thật vs M1 OHLC (16/12/2026, MT5 Exness 05/01–13/12/2026, binary live)
+
+| Bot | OHLC | Tick thật | Lệnh khác nhau |
+|---|---|---|---|
+| AURUM XAU | $2.651, PF 3,80 | $1.811, PF 2,78 | 10/11 13:30 UTC (giây ra tin): OHLC +6,09R, tick −1,24R (khớp rồi quét SL cùng giây) |
+| TITAN US30 | $479, PF 1,31 | $459, PF 1,30 | 14/07 12:30 UTC: SL trượt −1,67R |
+| BASTION DE30 | $602, PF 1,33 | $589, PF 1,33 | không có |
+| VECTOR USTEC | $314, PF 1,20 | $272, PF 1,17 | 11/02 SL trượt −1,44R; 12/08 BE thành −0,30R |
+| TEMPEST/ZEPHYR | chưa chạy | | |
+
+Cùng một danh sách lệnh ở mọi mã. OHLC chỉ sai ở giây ra tin (khớp đẹp giả) và trượt SL/BE.
+Agent đã chặn quanh giờ tin nên live ít gặp; PF vàng thực tế nên tính khoảng 2,8.
+
+Ghi chú: sweep `InpSLExtraR` trên tick thật 2026: +0,20R/+0,25R lãi hơn ($2.535/$2.497) chỉ nhờ cứu đúng
+lệnh tin 10/11 — một lệnh, trái với kết quả 5 năm (bị loại ở trên). Không đổi.
+
+# Hàng đợi song song (16/12/2026)
+
+`tools/opt_queue.py` + EA v4.79: mỗi biến thể là một pass optimization, journal từng pass gửi về bằng frame.
+Kiểm chứng: XAU tick 2026, 6 pass `InpSLExtraR` 0→0,25 chạy 66 phút (1 lượt tuần tự 67 phút); pass 0 =
+$1.810,27 / 26 lệnh / 23,28R, khớp lượt tuần tự ($1.810,67, chênh $0,40).
+
 # Vàng: SL rộng thêm, giữ nguyên lot (08/12/2026, MT5 Exness 2022–05/12/2026)
 
 Lệnh SELL 08/12 bị quét: giá vượt SL 0,15R ($0,86) rồi rơi tới +2,17R. Thử v4.78 `InpSLExtraR`: đặt SL xa thêm x·R
