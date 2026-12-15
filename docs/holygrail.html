@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Holy Grail · MIDAS</title>
+<style>
+:root{--bg:#06080d;--card:#0c1019;--bd:#1a2130;--fg:#ece6d6;--m:#7f8799;--gold:#e8c66a;--gold2:#b8913a;--ivory:#f4ecd8;
+--g:#34d399;--r:#f87171;--amb:#f59e0b;--off:#3b4252;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 -apple-system,"Segoe UI",system-ui,sans-serif}
+a{color:inherit}
+.top{display:flex;align-items:center;gap:16px;padding:14px 26px;border-bottom:1px solid var(--bd)}
+.word{display:flex;align-items:center;gap:12px}
+.word b{font:600 19px/1 var(--mono);letter-spacing:.42em;color:var(--gold)}
+.word span{font:11px var(--mono);letter-spacing:.14em;color:var(--m);text-transform:uppercase}
+.top .sp{flex:1}
+.pill{font:11px var(--mono);letter-spacing:.12em;text-transform:uppercase;padding:4px 10px;border-radius:999px;border:1px solid var(--bd);color:var(--m);display:flex;align-items:center;gap:7px}
+.pill i{width:7px;height:7px;border-radius:50%;background:var(--m)}
+.pill.live{border-color:#14532d;color:var(--g)}.pill.live i{background:var(--g);box-shadow:0 0 8px var(--g);animation:bl 2s infinite}
+.pill.demo{border-color:#6b4e0a;color:var(--amb)}.pill.demo i{background:var(--amb)}
+.pill.down{border-color:#7f1d1d;color:var(--r)}.pill.down i{background:var(--r)}
+@keyframes bl{50%{opacity:.35}}
+.clock{font:13px var(--mono);color:var(--m)}
+.back{font:12px var(--mono);color:var(--m);text-decoration:none;border:1px solid var(--bd);padding:4px 10px;border-radius:6px}
+.back:hover{color:var(--gold);border-color:var(--gold2)}
+.banner{display:none;margin:12px 26px 0;padding:8px 14px;border:1px solid #6b4e0a;background:#1d1606;color:#e7cf8f;border-radius:8px;font-size:13.5px}
+.banner.on{display:block}
+.acct{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin:14px 26px 0;border:1px solid var(--bd);border-radius:12px;background:linear-gradient(180deg,#0d121c,#0a0d15)}
+.k{padding:14px 18px;border-left:1px solid var(--bd);min-width:0}.k:first-child{border-left:0}
+.k .l{font:11px var(--mono);letter-spacing:.12em;color:var(--m);text-transform:uppercase}
+.k .v{font:600 24px/1.25 var(--mono);margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.k .s{font-size:12.5px;color:var(--m);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.riskbar{height:4px;background:#161c28;border-radius:2px;margin-top:7px;overflow:hidden}.riskbar i{display:block;height:100%;background:var(--gold);width:0;transition:width .6s}
+.pos{color:var(--g)}.neg{color:var(--r)}.amb{color:var(--amb)}.gold{color:var(--gold)}
+.hdr{display:flex;align-items:baseline;justify-content:space-between;margin:22px 26px 0;flex-wrap:wrap;gap:8px}
+.hdr h2{margin:0;font:12px var(--mono);letter-spacing:.16em;color:var(--fg);text-transform:uppercase}.hdr h2 em{font-style:normal;color:var(--m)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--m)}
+.legend span{display:flex;align-items:center;gap:6px}.legend i{width:8px;height:8px;border-radius:50%}
+.stage{position:relative;margin:6px 26px 0;height:640px}
+#cv{position:absolute;inset:0;width:100%;height:100%}
+.node{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:14px;cursor:pointer;user-select:none}
+.node.L{flex-direction:row-reverse;text-align:right}
+.orb{position:relative;width:62px;height:62px;flex:none}
+.orb svg{position:absolute;inset:0;overflow:visible}
+.meta{white-space:nowrap}.meta .nm{font:600 14px var(--mono);letter-spacing:.2em}
+.meta .badge{display:inline-block;margin-top:5px;font:10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;padding:2px 9px;border-radius:999px;border:1px solid var(--bd);color:var(--m)}
+.meta .sub{font:10.5px var(--mono);letter-spacing:.12em;color:var(--m);text-transform:uppercase;margin-top:5px}
+.meta .rv{font:600 13px var(--mono);margin-top:3px}
+.node:hover .nm,.node.sel .nm{color:var(--gold)}
+.st-IN_TRADE .badge{border-color:#3f4a5e;color:var(--ivory)}
+.st-ORDER_SET .badge{border-color:#6b5520;color:var(--gold);background:#1a1407}
+.st-WATCHING .badge{border-color:#2a3242;color:#aab2c3}
+.st-PAUSED .badge{border-color:#6b4e0a;color:var(--amb);background:#1d1606}
+.st-OFFLINE .badge{border-color:#3a1717;color:#a35b5b}
+.st-OFFLINE .nm{color:#59606e}
+.dots{display:flex;gap:4px;margin-top:6px}.node.L .dots{justify-content:flex-end}.dots i{width:6px;height:6px;border-radius:50%}
+.coremid{position:absolute;left:50%;top:50%;transform:translateX(-50%);text-align:center;pointer-events:none;white-space:nowrap}
+.coremid .c1{font:11px var(--mono);letter-spacing:.3em;color:var(--m);margin-top:180px;text-transform:uppercase}
+.coremid .c3{font:10.5px var(--mono);letter-spacing:.12em;color:#5d6577;margin-top:4px}
+.coremid .c2{font:600 13px var(--mono);letter-spacing:.2em;color:var(--gold);margin-top:4px}
+.foot2{display:flex;justify-content:space-between;margin:0 26px;font:11px var(--mono);letter-spacing:.14em;color:#4f5768;text-transform:uppercase;flex-wrap:wrap;gap:8px}
+.lower{display:grid;grid-template-columns:1.5fr 1fr;gap:16px;margin:22px 26px 40px}
+.panel{border:1px solid var(--bd);border-radius:12px;background:var(--card);padding:14px 18px;min-width:0;overflow-x:auto}
+.panel h3{margin:0 0 10px;font:11px var(--mono);letter-spacing:.14em;color:var(--m);text-transform:uppercase;display:flex;justify-content:space-between}
+.panel h3 b{color:var(--gold);font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{font:10.5px var(--mono);letter-spacing:.1em;color:var(--m);text-transform:uppercase;font-weight:500;text-align:left;padding:6px 6px;border-bottom:1px solid var(--bd)}
+td{padding:8px 6px;border-bottom:1px solid #141a26;font-family:var(--mono);font-size:13px;white-space:nowrap}
+th.n,td.n{text-align:right}
+tr.click{cursor:pointer}tr.click:hover td{background:#10151f}tr.sel td{background:#141b28}
+.empty{color:var(--m);font-size:13.5px;padding:6px 0}
+.det .row{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #141a26;font-size:13.5px}.det .row span:first-child{color:var(--m)}
+.det .row span:last-child{font-family:var(--mono)}
+.news li{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid #141a26;font-size:13.5px}
+.news ul{list-style:none;margin:0;padding:0}.news li span:last-child{font-family:var(--mono);color:var(--m)}
+@media (max-width:1100px){.acct{grid-template-columns:repeat(3,1fr)}.k:nth-child(4){border-left:0}.k:nth-child(n+4){border-top:1px solid var(--bd)}
+ .lower{grid-template-columns:1fr}}
+@media (max-width:760px){.top,.hdr{padding-left:14px;padding-right:14px;margin-left:0;margin-right:0}.acct,.lower,.banner,.foot2{margin-left:12px;margin-right:12px}
+ .acct{grid-template-columns:repeat(2,1fr)}.k:nth-child(odd){border-left:0}.k:nth-child(n+3){border-top:1px solid var(--bd)}
+ .stage{height:auto;margin:6px 12px 0;display:grid;grid-template-columns:1fr 1fr;gap:18px 10px;padding-top:320px}
+ .node,.node.L{position:static;transform:none;flex-direction:column;text-align:center;gap:8px}.node.L .dots,.dots{justify-content:center}
+ #cv{height:250px}.word b{letter-spacing:.24em;font-size:16px;white-space:nowrap}.clock{display:none}.top{gap:10px}.back{white-space:nowrap}.coremid{top:125px}.coremid .c1{margin-top:100px}.word span{display:none}}
+</style></head><body>
+<div class="top">
+  <div class="word">
+    <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M6 4h14c0 6-2.6 9.6-7 10.2C8.6 13.6 6 10 6 4Z" fill="none" stroke="#e8c66a" stroke-width="1.5"/><path d="M13 14.4v5.2M8.5 22h9" stroke="#e8c66a" stroke-width="1.5" stroke-linecap="round"/><circle cx="13" cy="7.6" r="1.6" fill="#f4ecd8"/></svg>
+    <b>HOLY GRAIL</b><span>MIDAS · bản đồ bot live</span>
+  </div>
+  <div class="sp"></div>
+  <div id="pill" class="pill"><i></i><span>đang kết nối</span></div>
+  <div class="clock" id="clock">--:--:-- UTC</div>
+  <a class="back" href="index.html">← MIDAS Control</a>
+</div>
+<div class="banner" id="banner"></div>
+
+<div class="acct">
+  <div class="k"><div class="l">Vốn (equity)</div><div class="v" id="kEq">—</div><div class="s" id="kBal">—</div></div>
+  <div class="k"><div class="l">Hôm nay</div><div class="v" id="kToday">—</div><div class="s" id="kTodayS">—</div></div>
+  <div class="k"><div class="l">Lãi/lỗ đang mở</div><div class="v" id="kOpen">—</div><div class="s" id="kOpenS">—</div></div>
+  <div class="k"><div class="l">Đang chịu rủi ro</div><div class="v" id="kRisk">—</div><div class="s" id="kRiskS">—</div><div class="riskbar"><i id="kRiskBar"></i></div></div>
+  <div class="k"><div class="l">30 ngày</div><div class="v" id="k30">—</div><div class="s" id="k30S">—</div></div>
+  <div class="k"><div class="l">Trạng thái</div><div class="v" id="kState">—</div><div class="s" id="kStateS">—</div></div>
+</div>
+
+<div class="hdr"><h2>Lõi <em>// 6 bot quanh chén thánh</em></h2>
+  <div class="legend">
+    <span><i style="background:var(--g)"></i>Đang lãi</span><span><i style="background:var(--r)"></i>Đang lỗ</span>
+    <span><i style="background:var(--ivory)"></i>Đã khóa hòa vốn</span><span><i style="background:var(--gold)"></i>Lệnh chờ</span>
+    <span><i style="background:#8b93a5"></i>Theo dõi</span><span><i style="background:var(--amb)"></i>Dừng vì tin</span><span><i style="background:var(--off)"></i>Ngoại tuyến</span>
+  </div></div>
+<div class="stage" id="stage"><canvas id="cv"></canvas><div class="coremid"><div class="c1" id="coreL1">—</div><div class="c2" id="coreL2"></div><div class="c3" id="coreL3"></div></div></div>
+<div class="foot2"><span id="fL">MIDAS v4 · Exness demo</span><span id="fR">cập nhật mỗi 3 giây</span></div>
+
+<div class="lower">
+  <div class="panel"><h3><span>Lệnh đang mở & lệnh chờ</span><b id="nOpen">0</b></h3><div id="tOpen"></div>
+    <h3 style="margin-top:18px"><span>Từng bot · 30 ngày</span><span>bấm để xem chi tiết</span></h3><div id="tBots"></div></div>
+  <div class="panel det"><h3><span id="dTitle">Chi tiết bot</span><b id="dState"></b></h3><div id="dBody" class="empty">Bấm vào một bot trên bản đồ.</div>
+    <div class="news" style="margin-top:18px"><h3><span>Tin tức sắp tới</span><span>Agent dừng bot 20′ trước → 30′ sau</span></h3><ul id="news"></ul></div></div>
+</div>
+
+<script>
+(function(){
+"use strict";
+const LAYOUT={XAUUSD:["L",.2,.18],US30:["L",.17,.5],DE30:["L",.2,.82],USTEC:["R",.8,.18],BTCUSD:["R",.83,.5],ETHUSD:["R",.8,.82]};
+const STATE_TXT={IN_TRADE:"Đang có lệnh",ORDER_SET:"Lệnh chờ",WATCHING:"Theo dõi",PAUSED:"Dừng vì tin",OFFLINE:"Ngoại tuyến"};
+const C={g:"#34d399",r:"#f87171",gold:"#e8c66a",ivory:"#f4ecd8",amb:"#f59e0b",grey:"#8b93a5",off:"#3b4252"};
+const q=new URLSearchParams(location.search), DEMO_FORCED=q.has("demo");
+let data=null, mode="wait", sel=null, nodes={}, lastOk=0;
+const $=id=>document.getElementById(id);
+const nf2=new Intl.NumberFormat("vi-VN",{minimumFractionDigits:2,maximumFractionDigits:2});
+const money=(v,sign)=>v==null?"—":(sign&&v>0?"+":v<0?"−":"")+"$"+nf2.format(Math.abs(v));
+const rtxt=r=>r==null?"—":(r>0?"+":r<0?"−":"")+Math.abs(r).toFixed(2)+"R";
+const cls=v=>v>0?"pos":v<0?"neg":"";
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const dig=s=>/XAU|BTC|ETH/.test(s)?2:1;
+function ago(iso){if(!iso)return"";const t=Date.parse(iso.replace(" ","T")+(/Z|[+-]\d\d:?\d\d$/.test(iso)?"":"Z"));const m=Math.max(0,Math.round((nowUtc()-t)/60000));
+  return m<60?m+"′":m<1440?Math.floor(m/60)+"h"+String(m%60).padStart(2,"0"):Math.floor(m/1440)+"d"+Math.floor(m%1440/60)+"h";}
+function nowUtc(){return Date.now();}
+
+// ---------- demo data (preview when the local server is not reachable, e.g. on GitHub Pages) ----------
+function demo(){
+  const t=new Date(Date.now()-95*60000).toISOString().slice(0,19);
+  const b=(sym,name,engine,risk,blurb,state,extra)=>Object.assign({sym,name,engine,risk,blurb,state,trades:[],orders:[],pl_open:0,r_open:null,net30:0,n30:0,wins30:0,today:[],news_window:null,news_next:[["2026-12-16 13:30","CPI m/m"]],regime:"TRANSITION",ea:"MIDAS_SMC"},extra||{});
+  return {ok:true,demo:true,utc:new Date().toISOString().slice(0,19).replace("T"," "),
+    account:{balance:5000,equity:5061.4,currency:"USD",today:38.2,open_pl:61.4,at_risk:22.5,at_risk_pct:.45,n30:24,wins30:11,net30:212.7,server:"demo"},
+    terminal:{connected:true,algo:true},agent:{mode:"observe-only",updated:new Date(Date.now()-4*60000).toISOString().slice(0,19).replace("T"," ")},
+    bots:[
+      b("XAUUSD","AURUM","SWEEP",1.5,"Quét thanh khoản → limit vào vùng","ORDER_SET",{orders:[{type:"buy limit",price:4312.4,vol:.11,dist:3.2,sl:4306.1}],net30:96.4,n30:5,wins30:3,today:[]}),
+      b("US30","TITAN","MOMENTUM",.25,"Nến thân lớn → giữ tới cuối ngày","IN_TRADE",{trades:[{id:"1",side:"SELL",vol:.09,entry:48751.5,last:48610,sl:48875.1,sl0:48875.1,r:1.14,pl:12.7,risk:11.1,locked:false,since:t}],pl_open:12.7,r_open:1.14,net30:41.2,n30:7,wins30:4,today:[12.1]}),
+      b("DE30","BASTION","OPEN",.5,"Mở cửa EU theo xu hướng · nhồi +1R","IN_TRADE",{trades:[{id:"2",side:"SELL",vol:.25,entry:25279.9,last:25190,sl:25279.9,sl0:25370.4,r:.99,pl:23.4,risk:0,locked:true,since:t},{id:"3",side:"SELL",vol:.21,entry:25176,last:25190,sl:25279.9,sl0:25279.9,r:-.13,pl:-3.1,risk:22.5,locked:false,addon:true,since:t}],pl_open:20.3,r_open:.86,net30:60.1,n30:6,wins30:2,today:[-23.9]}),
+      b("USTEC","VECTOR","OPEN",.5,"Mở cửa EU theo xu hướng · hòa vốn +1R","IN_TRADE",{trades:[{id:"4",side:"BUY",vol:.3,entry:26151.1,last:26120,sl:26071.4,sl0:26071.4,r:-.39,pl:-9.3,risk:24,locked:false,since:t}],pl_open:-9.3,r_open:-.39,net30:-18.6,n30:4,wins30:1,today:[]}),
+      b("BTCUSD","TEMPEST","SHOCK",.5,"Theo nến giờ đột biến · giữ 12h","PAUSED",{news_window:["2026-12-16 13:10","2026-12-16 14:00"],net30:33.6,n30:2,wins30:1}),
+      b("ETHUSD","ZEPHYR","SHOCK",.5,"Theo nến giờ đột biến · giữ 12h","WATCHING",{net30:0,n30:0})]};
+}
+
+// ---------- data ----------
+async function poll(){
+  if(DEMO_FORCED){apply(demo(),"demo");return;}
+  try{const r=await fetch("/api/live",{cache:"no-store"});if(!r.ok)throw new Error(r.status);const d=await r.json();
+    if(!d.ok){apply(data||demo(),data?"down":"demo",d.error);return;}
+    lastOk=Date.now();apply(d,"live");}
+  catch(e){apply(mode==="live"&&data?data:demo(),mode==="live"?"down":"demo");}
+}
+function apply(d,m,err){
+  data=d;mode=m;
+  const pill=$("pill"),ban=$("banner");
+  pill.className="pill "+(m==="live"?"live":m==="demo"?"demo":"down");
+  pill.querySelector("span").textContent=m==="live"?"live":m==="demo"?"dữ liệu mẫu":"mất kết nối";
+  if(m==="demo"){ban.className="banner on";ban.innerHTML="Đang hiện <b>dữ liệu mẫu</b>. Bản đồ live chỉ chạy trên máy này: mở <b>http://127.0.0.1:8770/holygrail.html</b> (server “MIDAS Control Local”).";}
+  else if(m==="down"){ban.className="banner on";ban.textContent="Không đọc được MT5"+(err?" ("+err+")":"")+". Số liệu dưới đây là lần đọc cuối.";}
+  else ban.className="banner";
+  renderAcct();renderNodes();renderTables();renderDetail();renderNews();
+}
+
+// ---------- account strip ----------
+function renderAcct(){
+  const a=data.account||{},t=data.terminal||{},ag=data.agent||{},bots=data.bots||[];
+  $("kEq").textContent=money(a.equity);$("kBal").textContent="Số dư "+money(a.balance)+(a.server?" · "+a.server:"");
+  $("kToday").textContent=money(a.today,1);$("kToday").className="v "+cls(a.today);
+  const todayN=bots.reduce((s,b)=>s+(b.today||[]).length,0);$("kTodayS").textContent=todayN+" lệnh đã đóng hôm nay";
+  $("kOpen").textContent=money(a.open_pl,1);$("kOpen").className="v "+cls(a.open_pl);
+  const nT=bots.reduce((s,b)=>s+b.trades.length,0),nO=bots.reduce((s,b)=>s+b.orders.length,0);
+  $("kOpenS").textContent=nT+" lệnh mở · "+nO+" lệnh chờ";
+  $("kRisk").textContent=(a.at_risk_pct||0).toFixed(2)+"%";$("kRiskS").textContent=money(a.at_risk)+" tới SL · trần 8%";
+  $("kRiskBar").style.width=Math.min(100,(a.at_risk_pct||0)/8*100)+"%";
+  $("k30").textContent=money(a.net30,1);$("k30").className="v "+cls(a.net30);
+  $("k30S").textContent=(a.n30||0)+" lệnh · thắng "+(a.n30?Math.round(100*a.wins30/a.n30):0)+"%";
+  const off=bots.filter(b=>b.state==="OFFLINE").length,paused=bots.filter(b=>b.state==="PAUSED").length;
+  const agAge=ag.updated?(Date.now()-Date.parse(ag.updated.replace(" ","T")+"Z"))/60000:1e9;
+  let st="ĐANG CHẠY",sc="pos",ss=(6-off)+"/6 bot hoạt động";
+  if(!t.connected){st="MẤT MẠNG";sc="neg";}else if(!t.algo){st="ALGO TẮT";sc="neg";ss="Bật nút Algo Trading trên MT5";}
+  else if(off){st=off+" BOT TẮT";sc="neg";}else if(paused){st="DỪNG TIN";sc="amb";}
+  if(agAge>40&&mode!=="demo"){ss+=" · Agent im "+(agAge>1440?Math.floor(agAge/1440)+" ngày":Math.round(agAge)+"′");if(sc==="pos")sc="amb";}
+  else ss+=" · Agent "+(ag.updated?Math.round(agAge)+"′ trước":"—");
+  $("kState").textContent=st;$("kState").className="v "+sc;$("kStateS").textContent=ss;
+  $("coreL1").textContent=nT?nT+" lệnh trong thị trường":nO?nO+" lệnh đang chờ":"đang quan sát";
+  const r=bots.reduce((s,b)=>s+(b.r_open||0),0);$("coreL2").textContent=nT?rtxt(r)+" tổng":"";$("coreL2").style.color=r>0?C.g:r<0?C.r:C.gold;
+  $("coreL3").textContent="vòng vàng = "+Math.round(Math.min(100,(a.at_risk_pct||0)/8*100))+"% trần rủi ro 8%";
+}
+
+// ---------- nodes (HTML) ----------
+function nodeColor(b){
+  if(b.state==="OFFLINE")return C.off;if(b.state==="PAUSED")return C.amb;
+  if(b.state==="IN_TRADE"){if(b.trades.every(t=>t.locked)&&b.r_open>=0)return C.ivory;return b.pl_open>=0?C.g:C.r;}
+  if(b.state==="ORDER_SET")return C.gold;return C.grey;
+}
+function ring(b,col){
+  // progress ring: profit fills clockwise up to 1R, loss fills anticlockwise towards the stop (-1R)
+  const R=27,L=2*Math.PI*R;let arc="";
+  if(b.state==="IN_TRADE"&&b.r_open!=null){
+    const f=Math.min(1,Math.abs(b.r_open)),locked=b.trades.every(t=>t.locked);
+    if(locked&&b.r_open>=0) arc=`<circle cx="31" cy="31" r="${R}" fill="none" stroke="${C.ivory}" stroke-width="2" stroke-dasharray="2 4" opacity=".8"/>`;
+    else{const dir=b.r_open>=0?1:-1;arc=`<circle cx="31" cy="31" r="${R}" fill="none" stroke="${col}" stroke-width="3.2" stroke-linecap="round"
+      stroke-dasharray="${(f*L).toFixed(1)} ${L.toFixed(1)}" transform="rotate(-90 31 31)${dir<0?" scale(-1 1) translate(-62 0)":""}" style="filter:drop-shadow(0 0 4px ${col})"/>`;}
+  }
+  let ticks="";
+  (b.orders||[]).forEach((o,i)=>{const a=(-90+i*14-((b.orders.length-1)*7))*Math.PI/180;
+    ticks+=`<line x1="${31+34*Math.cos(a)}" y1="${31+34*Math.sin(a)}" x2="${31+39*Math.cos(a)}" y2="${31+39*Math.sin(a)}" stroke="${C.gold}" stroke-width="2.4" stroke-linecap="round"/>`;});
+  if(b.state==="PAUSED")for(let i=0;i<3;i++){const a=(60+i*14)*Math.PI/180;ticks+=`<line x1="${31+34*Math.cos(a)}" y1="${31+34*Math.sin(a)}" x2="${31+39*Math.cos(a)}" y2="${31+39*Math.sin(a)}" stroke="${C.amb}" stroke-width="3" stroke-linecap="round"/>`;}
+  const lvl={IN_TRADE:1,ORDER_SET:.75,WATCHING:.5,PAUSED:.55,OFFLINE:.2}[b.state];
+  return `<svg viewBox="0 0 62 62"><circle cx="31" cy="31" r="${R}" fill="none" stroke="#1d2433" stroke-width="3.2"/>${arc}${ticks}
+   <circle cx="31" cy="31" r="17" fill="#0b0f18" stroke="${col}" stroke-opacity="${.25+.5*lvl}" stroke-width="1.2"/>
+   <circle cx="31" cy="31" r="${b.state==="OFFLINE"?3:5.5}" fill="${col}" opacity="${.35+.65*lvl}" style="filter:drop-shadow(0 0 ${6*lvl}px ${col})"/>
+   ${b.trades.some(t=>t.addon)?`<circle cx="31" cy="31" r="10" fill="none" stroke="${col}" stroke-width="1" opacity=".7"/>`:""}</svg>`;
+}
+function renderNodes(){
+  const st=$("stage");
+  (data.bots||[]).forEach(b=>{
+    let el=nodes[b.sym];const lay=LAYOUT[b.sym]||["L",.5,.5];
+    if(!el){el=document.createElement("div");el.className="node "+lay[0];el.style.left=lay[1]*100+"%";el.style.top=lay[2]*100+"%";
+      el.onclick=()=>{sel=b.sym;renderDetail();renderTables();document.querySelectorAll(".node").forEach(n=>n.classList.toggle("sel",n===el));};
+      st.appendChild(el);nodes[b.sym]=el;}
+    const col=nodeColor(b);el.dataset.col=col;el.dataset.state=b.state;
+    el.className="node "+lay[0]+" st-"+b.state+(sel===b.sym?" sel":"");
+    const rv=b.state==="IN_TRADE"?`<div class="rv" style="color:${col}">${rtxt(b.r_open)} · ${money(b.pl_open,1)}</div>`:
+      b.state==="ORDER_SET"?`<div class="rv gold">${b.orders.length} lệnh chờ${b.orders[0]&&b.orders[0].dist!=null?" · cách "+b.orders[0].dist.toFixed(dig(b.sym)):""}</div>`:
+      b.state==="PAUSED"&&b.news_window?`<div class="rv amb">tới ${b.news_window[1].slice(11)} UTC</div>`:"";
+    const dots=(b.today||[]).slice(-6).map(p=>`<i style="background:${p>0?C.g:C.r}"></i>`).join("");
+    el.innerHTML=`<div class="orb">${ring(b,col)}</div><div class="meta"><div class="nm">${esc(b.name)}</div>
+      <div class="badge">${STATE_TXT[b.state]}</div><div class="sub">${esc(b.sym)} · ${esc(b.engine)}</div>${rv}<div class="dots">${dots}</div></div>`;
+    el.title=b.blurb;
+  });
+}
+
+// ---------- tables ----------
+function renderTables(){
+  const bots=data.bots||[];let rows="";
+  bots.forEach(b=>{b.trades.forEach(t=>{rows+=`<tr class="click" data-s="${b.sym}"><td>${esc(b.name)}</td><td class="${t.side==="BUY"?"pos":"neg"}">${t.side}${t.addon?" +":""}</td>
+     <td class="n">${t.vol.toFixed(2)}</td><td class="n">${t.entry.toFixed(dig(b.sym))}</td><td class="n">${t.sl?t.sl.toFixed(dig(b.sym)):"—"}${t.locked?" 🔒":""}</td>
+     <td class="n ${cls(t.r)}">${rtxt(t.r)}</td><td class="n ${cls(t.pl)}">${money(t.pl,1)}</td><td class="n">${ago(t.since)}</td></tr>`;});
+    b.orders.forEach(o=>{rows+=`<tr class="click" data-s="${b.sym}"><td>${esc(b.name)}</td><td class="gold">${esc(o.type)}</td><td class="n">${(o.vol||0).toFixed(2)}</td>
+     <td class="n">${o.price.toFixed(dig(b.sym))}</td><td class="n">${o.sl?o.sl.toFixed(dig(b.sym)):"—"}</td><td class="n gold">chờ</td><td class="n">${o.dist!=null?"cách "+o.dist.toFixed(dig(b.sym)):"—"}</td><td></td></tr>`;});});
+  $("nOpen").textContent=bots.reduce((s,b)=>s+b.trades.length+b.orders.length,0);
+  $("tOpen").innerHTML=rows?`<table><tr><th>Bot</th><th>Lệnh</th><th class="n">Lot</th><th class="n">Giá vào</th><th class="n">SL</th><th class="n">R</th><th class="n">Lãi/lỗ</th><th class="n">Đã giữ</th></tr>${rows}</table>`:`<div class="empty">Không có lệnh nào. Các bot đang chờ tín hiệu.</div>`;
+  $("tBots").innerHTML=`<table><tr><th>Bot</th><th>Mã</th><th>Engine</th><th class="n">Rủi ro</th><th class="n">Lệnh</th><th class="n">Thắng</th><th class="n">Lãi/lỗ</th><th>Trạng thái</th></tr>`+
+    bots.map(b=>`<tr class="click${sel===b.sym?" sel":""}" data-s="${b.sym}"><td style="color:${nodeColor(b)}">${esc(b.name)}</td><td>${esc(b.sym)}</td><td>${esc(b.engine)}</td><td class="n">${b.risk}%</td>
+      <td class="n">${b.n30}</td><td class="n">${b.n30?Math.round(100*b.wins30/b.n30)+"%":"—"}</td><td class="n ${cls(b.net30)}">${money(b.net30,1)}</td><td>${STATE_TXT[b.state]}</td></tr>`).join("")+`</table>`;
+  document.querySelectorAll("tr.click").forEach(tr=>tr.onclick=()=>{sel=tr.dataset.s;renderNodes();renderTables();renderDetail();});
+}
+function renderDetail(){
+  const b=(data.bots||[]).find(x=>x.sym===sel);if(!b)return;
+  $("dTitle").textContent=b.name+" · "+b.sym;$("dState").textContent=STATE_TXT[b.state];$("dState").style.color=nodeColor(b);
+  const row=(k,v)=>`<div class="row"><span>${k}</span><span>${v}</span></div>`;
+  let h=row("Cách vào lệnh",esc(b.blurb))+row("Engine · rủi ro/lệnh",esc(b.engine)+" · "+b.risk+"%")+row("EA trên chart",esc(b.ea||"không thấy"))+
+    row("Thị trường (Agent)",esc(b.regime||"—"))+row("30 ngày",b.n30+" lệnh · "+money(b.net30,1))+row("Hôm nay",(b.today||[]).length?(b.today||[]).map(p=>money(p,1)).join(", "):"chưa có lệnh đóng");
+  if(b.news_window)h+=row("Dừng vì tin",b.news_window[0].slice(5)+" → "+b.news_window[1].slice(11)+" UTC");
+  b.trades.forEach(t=>{h+=row((t.addon?"Lệnh nhồi ":"Lệnh ")+t.side,`${t.vol.toFixed(2)} @ ${t.entry.toFixed(dig(b.sym))} · ${rtxt(t.r)}`)+
+    row("SL gốc → hiện tại",t.sl0.toFixed(dig(b.sym))+" → "+(t.sl?t.sl.toFixed(dig(b.sym)):"—")+(t.locked?" (đã khóa)":""))+row("Còn rủi ro tới SL",t.risk!=null?money(t.risk):"—");});
+  $("dBody").className="";$("dBody").innerHTML=h;
+}
+function renderNews(){
+  const seen={};(data.bots||[]).forEach(b=>(b.news_next||[]).forEach(n=>{const k=n[0]+n[1];(seen[k]=seen[k]||{t:n[0],n:n[1],s:[]}).s.push(b.name);}));
+  const L=Object.values(seen).sort((a,b)=>a.t<b.t?-1:1).slice(0,6);
+  $("news").innerHTML=L.length?L.map(x=>`<li><span>${esc(x.n)} <span class="m" style="font-family:inherit;color:#7f8799">· ${x.s.length===6?"tất cả":x.s.map(esc).join(", ")}</span></span><span>${x.t.slice(5)} UTC</span></li>`).join(""):`<li><span class="m">Không có tin lớn sắp tới</span><span></span></li>`;
+}
+
+// ---------- canvas: core + links + flowing light ----------
+const cv=$("cv"),ctx=cv.getContext("2d");let W=0,H=0,DPR=1;
+function size(){DPR=Math.min(2,window.devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);}
+window.addEventListener("resize",size);
+const PTS=[];for(let i=0,n=150;i<n;i++){const y=1-2*(i+.5)/n,r=Math.sqrt(1-y*y),th=i*2.39996;PTS.push([Math.cos(th)*r,y,Math.sin(th)*r]);}
+const flows={};
+function coreCenter(){const narrow=W<760;return [W/2,narrow?125:H/2,narrow?70:Math.min(130,H*.2)];}
+function anchor(el){const s=cv.getBoundingClientRect(),o=el.querySelector(".orb").getBoundingClientRect();return [o.left-s.left+o.width/2,o.top-s.top+o.height/2];}
+function frame(t){
+  ctx.clearRect(0,0,W,H);const [cx,cy,CR]=coreCenter();const bots=data?data.bots:[];
+  const active=bots.filter(b=>b.state==="IN_TRADE").length,energy=.35+.13*active;
+  // halo
+  let g=ctx.createRadialGradient(cx,cy,0,cx,cy,CR*2.1);g.addColorStop(0,`rgba(255,236,190,${.22*energy+.08})`);g.addColorStop(.35,`rgba(232,198,106,${.10*energy})`);g.addColorStop(1,"rgba(0,0,0,0)");
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,CR*2.1,0,7);ctx.fill();
+  // links
+  const narrow=W<760;
+  if(!narrow)bots.forEach(b=>{const el=nodes[b.sym];if(!el)return;const [nx,ny]=anchor(el),col=el.dataset.col,stt=b.state;
+    const side=nx<cx?1:-1,ex=cx-side*CR*.92,ey=cy+(ny-cy)*.28,c1x=nx+side*Math.abs(cx-nx)*.45,c2x=ex-side*CR*.9;
+    const path=new Path2D();path.moveTo(nx+side*34,ny);path.bezierCurveTo(c1x,ny,c2x,ey,ex,ey);
+    const share=stt==="IN_TRADE"?Math.min(1,Math.abs(b.trades.reduce((s,x)=>s+(x.risk||0),0))/Math.max(1,(data.account.at_risk||1))):0;
+    ctx.save();ctx.strokeStyle=col;ctx.lineCap="round";
+    if(stt==="OFFLINE"){ctx.setLineDash([3,7]);ctx.globalAlpha=.35;ctx.lineWidth=1;}
+    else if(stt==="PAUSED"){ctx.setLineDash([6,6]);ctx.globalAlpha=.6;ctx.lineWidth=1.2;}
+    else if(stt==="IN_TRADE"){ctx.globalAlpha=.85;ctx.lineWidth=1.8+3.2*share;ctx.shadowColor=col;ctx.shadowBlur=12;}
+    else if(stt==="ORDER_SET"){ctx.globalAlpha=.55;ctx.lineWidth=1.2;}
+    else{ctx.globalAlpha=.28;ctx.lineWidth=1;}
+    ctx.stroke(path);ctx.restore();
+    // light pulses along the curve: inward for a live trade, outward for a waiting order
+    if(stt==="IN_TRADE"||stt==="ORDER_SET"){const f=flows[b.sym]=flows[b.sym]||{p:[0,.33,.66]};const sp=stt==="IN_TRADE"?.0045:.0025;
+      f.p=f.p.map(p=>(p+sp)%1);f.p.forEach(p=>{const u=stt==="IN_TRADE"?p:1-p;const pt=bez(nx+side*34,ny,c1x,ny,c2x,ey,ex,ey,u);
+        ctx.save();ctx.fillStyle=col;ctx.shadowColor=col;ctx.shadowBlur=10;ctx.globalAlpha=Math.sin(Math.PI*u)*.95;ctx.beginPath();ctx.arc(pt[0],pt[1],stt==="IN_TRADE"?2.6:1.8,0,7);ctx.fill();ctx.restore();});}
+  });
+  // sphere network
+  const a=t*.00012,ca=Math.cos(a),sa=Math.sin(a),tb=.42,cb=Math.cos(tb),sb=Math.sin(tb);
+  const P=PTS.map(([x,y,z])=>{let X=x*ca+z*sa,Z=-x*sa+z*ca;let Y=y*cb-Z*sb;Z=y*sb+Z*cb;return [cx+X*CR,cy+Y*CR,Z];});
+  ctx.lineWidth=.6;
+  for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const dx=P[i][0]-P[j][0],dy=P[i][1]-P[j][1],d=dx*dx+dy*dy,lim=(CR*.29)**2;
+    if(d<lim){const z=(P[i][2]+P[j][2])/2;ctx.strokeStyle=`rgba(232,212,160,${(.06+.22*(z+1)/2)*(1-d/lim)})`;ctx.beginPath();ctx.moveTo(P[i][0],P[i][1]);ctx.lineTo(P[j][0],P[j][1]);ctx.stroke();}}
+  P.forEach(([x,y,z],i)=>{const k=(z+1)/2;ctx.fillStyle=`rgba(${i%9===0?"255,226,150":"244,236,216"},${.15+.8*k})`;ctx.beginPath();ctx.arc(x,y,.6+1.6*k,0,7);ctx.fill();});
+  // heart of the grail
+  g=ctx.createRadialGradient(cx,cy,0,cx,cy,CR*.55);g.addColorStop(0,"rgba(255,250,235,.95)");g.addColorStop(.25,`rgba(255,226,160,${.45+.2*energy})`);g.addColorStop(1,"rgba(232,198,106,0)");
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,CR*.55*(1+.04*Math.sin(t*.002)),0,7);ctx.fill();
+  // outer orbit: arc length = share of risk budget in use (8% cap)
+  const used=Math.min(1,((data&&data.account.at_risk_pct)||0)/8);
+  ctx.strokeStyle="rgba(232,198,106,.12)";ctx.lineWidth=1;ctx.beginPath();ctx.arc(cx,cy,CR*1.28,0,7);ctx.stroke();
+  if(used>0){ctx.save();ctx.strokeStyle=C.gold;ctx.lineWidth=2;ctx.shadowColor=C.gold;ctx.shadowBlur=8;ctx.beginPath();ctx.arc(cx,cy,CR*1.28,Math.PI*.5,Math.PI*.5+used*Math.PI*2);ctx.stroke();ctx.restore();}
+  requestAnimationFrame(frame);
+}
+function bez(x0,y0,x1,y1,x2,y2,x3,y3,u){const v=1-u;return [v*v*v*x0+3*v*v*u*x1+3*v*u*u*x2+u*u*u*x3,v*v*v*y0+3*v*v*u*y1+3*v*u*u*y2+u*u*u*y3];}
+function tick(){const d=new Date();$("clock").textContent=d.toISOString().slice(11,19)+" UTC";
+  $("fR").textContent=mode==="live"?"cập nhật mỗi 3 giây · lần cuối "+Math.round((Date.now()-lastOk)/1000)+"s trước":mode==="demo"?"dữ liệu mẫu":"mất kết nối MT5";}
+size();poll();setInterval(poll,3000);setInterval(tick,1000);tick();requestAnimationFrame(frame);
+})();
+</script>
+</body></html>
