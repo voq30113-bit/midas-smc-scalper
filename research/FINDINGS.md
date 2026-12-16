@@ -1,3 +1,29 @@
+# MIDAS mini $100: tune rủi ro "nhanh mà an toàn" — học 2022–2024, kiểm tra 2025–2026 (16/12/2026)
+
+Ghép 3 cơ chế: (a) chia rủi ro theo chất lượng bot (Kelly từng bot, co 50% về trung bình; "sqrt" = căn bậc hai, nhẹ hơn),
+(b) phanh theo sụt giảm từ đỉnh (mạnh: ×0,35 ở DD 40%; nhẹ: không đổi tới DD 25%, ×0,5 ở DD 50%), (c) bậc thang reset
+×3 (rủi ro tăng tới ×1,6 trong chu kỳ, chạm ×3 thì reset). 90 cấu hình. Tỷ trọng và việc chọn chỉ dùng 2022–2024;
+kiểm tra bằng Monte Carlo chỉ lấy R của 2025–2026 (tài khoản $100 mới ở đầu 2025). Code `research/risk_tune.py`,
+toàn bộ bảng `research/risk_tune_out.txt`.
+
+Tỷ trọng Kelly học trên 2022–2024: XAU 1,25 · ETH 1,27 · BTC 1,21 · DE30 0,94 · USTEC 0,82 · US30 0,50.
+
+| Cấu hình (kiểm tra 2025–2026) | Cháy | $1k ≤ 12 tháng | $10k ≤ 24 tháng | DD trung vị / p90 |
+|---|---|---|---|---|
+| đều 3% | 7% | 59% | 72% | 52 / 65 |
+| đều 4% | 14% | 78% | 92% | 62 / 75 |
+| đều 5% | 18% | 89% | 95% | 67 / 82 |
+| **sqrt 3% + reset ×3** (chọn trên train, cháy ≤5%) | **3,5%** | 66% | 75% | 53 / 67 |
+| **Kelly 4% + reset ×3** (chọn trên train, cháy ≤10%) | **9,5%** | 78% | 88% | 61 / 75 |
+| đều 4% + phanh nhẹ | 3% | 63% | 73% | 54 / 64 |
+| Kelly 5% + phanh nhẹ | 10% | 70% | 80% | 57 / 68 |
+| phanh mạnh (mọi mức) | 0–9% | 15–57% | 17–66% | 29–54 |
+
+Kết luận: chia rủi ro theo bot giữ được tác dụng ngoài mẫu — Kelly 4% + reset ×3 nhanh ngang "đều 4%" tới $1k nhưng
+cháy ít hơn ~1/3 (9,5% vs 14%). Bậc thang reset nhẹ (×1,6) thêm tốc độ mà không thêm cháy ở cả 2 giai đoạn. Phanh mạnh
+an toàn nhưng giết tăng trưởng; phanh nhẹ chủ yếu cắt đuôi DD (p90). Lưu ý: chỉ lớp rủi ro là ngoài mẫu — chính các bot
+được chọn trên cả 2022–2026; MC 200 lần (sai số ±3%).
+
 # MIDAS mini $100: bậc thang tăng rủi ro có reset theo mốc (16/12/2026, TRONG MẪU, Monte Carlo 300 lần)
 
 Ý tưởng: rủi ro tăng từ BASE% lên TOP% khi tài khoản đi từ mốc S tới S×M (tăng theo log số dư); chạm S×M thì reset về
