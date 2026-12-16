@@ -26,3 +26,6 @@
 !research/*.txt
 tools/midas_local_server.log
 !Agent/shadow_model.json
+!presets/
+!presets/cent/
+!presets/cent/*
