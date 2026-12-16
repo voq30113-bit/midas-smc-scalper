@@ -1,0 +1,31 @@
+1+2. per bot, cent MT5 (1000 USC) vs standard symbol (x15 journals), 2022-01..2026-12
+  XAU    standard: n   81 avgR +0.775 PF 2.46
+         cent 2.0%: n   55 avgR +0.571 PF 1.98  final        1,763 USC  DD   21%
+         cent 3.0%: n   55 avgR +0.571 PF 1.98  final        2,246 USC  DD   30%
+         cent 4.0%: n   55 avgR +0.571 PF 1.98  final        2,794 USC  DD   38%
+  US30   standard: n  488 avgR +0.133 PF 1.21
+         cent 1.0%: n  856 avgR +0.052 PF 1.08  final        1,338 USC  DD   38%
+         cent 1.5%: n  856 avgR +0.053 PF 1.08  final        1,382 USC  DD   52%
+         cent 2.0%: n  856 avgR +0.052 PF 1.08  final        1,330 USC  DD   64%
+  USTEC  standard: n  584 avgR +0.207 PF 1.42
+         cent 2.0%: n  586 avgR +0.257 PF 1.53  final       12,139 USC  DD   34%
+         cent 3.0%: n  586 avgR +0.257 PF 1.53  final       24,027 USC  DD   48%
+         cent 4.0%: n  586 avgR +0.257 PF 1.53  final       27,363 USC  DD   59%
+  BTC    standard: n  588 avgR +0.236 PF 1.46
+         cent 2.0%: n  581 avgR +0.206 PF 1.39  final        9,629 USC  DD   36%
+         cent 3.0%: n  581 avgR +0.206 PF 1.39  final       23,581 USC  DD   50%
+         cent 4.0%: n  581 avgR +0.206 PF 1.39  final       45,652 USC  DD   58%
+  ETH    standard: n  562 avgR +0.269 PF 1.55
+         cent 2.0%: n  562 avgR +0.313 PF 1.66  final       25,616 USC  DD   16%
+         cent 3.0%: n  562 avgR +0.313 PF 1.66  final       54,876 USC  DD   22%
+         cent 4.0%: n  562 avgR +0.313 PF 1.66  final       65,617 USC  DD   25%
+
+3. shared 1000 USC account, five bots, replayed from the cent MT5 trades (bust = -50%)
+ five bots
+  2.0% (US30 1.0%): real path x10 at 12.1 months, DD 47%, skipped 0% | MC bust 1%  x10<=12m 13%  x10<=24m 84%  DD p50/p90 39/52%
+  3.0% (US30 1.5%): real path x10 at 7.5 months, DD 63%, skipped 0% | MC bust 3%  x10<=12m 51%  x10<=24m 94%  DD p50/p90 50/66%
+  4.0% (US30 2.0%): real path x10 at 7.1 months, DD 74%, skipped 0% | MC bust 9%  x10<=12m 66%  x10<=24m 91%  DD p50/p90 57/75%
+ four bots, no US30
+  2.0% (US30 1.0%): real path x10 at 11.7 months, DD 45%, skipped 0% | MC bust 0%  x10<=12m 9%  x10<=24m 84%  DD p50/p90 36/48%
+  3.0% (US30 1.5%): real path x10 at 7.2 months, DD 60%, skipped 0% | MC bust 2%  x10<=12m 47%  x10<=24m 94%  DD p50/p90 46/62%
+  4.0% (US30 2.0%): real path x10 at 6.7 months, DD 65%, skipped 0% | MC bust 6%  x10<=12m 65%  x10<=24m 94%  DD p50/p90 54/69%

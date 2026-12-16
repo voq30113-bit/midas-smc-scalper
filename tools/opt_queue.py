@@ -1,5 +1,6 @@
 """Parallel test queue: every job is one MT5 *optimisation* whose passes are the variants, so all local agents run at once.
-usage: python -u tools/opt_queue.py jobs.json [wait_log] [wait_marker]
+usage: python -u tools/opt_queue.py jobs.json [wait_log] [wait_marker] [--cent]
+  --cent: run on the portable cent terminal (C:/MT5_Cent, MCP server "mt5-cent") instead of the main one
 job = {name, sym, magic, from, to, model, tf, ex5 (default MIDAS_SMC_v45.ex5, needs v4.79+ for journals),
        inputs: {...} | inputs_from: [variants.json, variant_name],
        sweep: {param: [start, step, stop], ...}}      # full grid; each pass = one variant
@@ -7,10 +8,14 @@ Writes backtests/<name>/pass_<n>.csv + .params, backtests/<name>/summary.json, b
 import json, time, shutil, os, glob, datetime, sys, re, urllib.request
 import xml.etree.ElementTree as ET
 
+CENT = "--cent" in sys.argv
+sys.argv = [a for a in sys.argv if a != "--cent"]
+
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 HERE = os.path.dirname(os.path.abspath(sys.argv[1])) if len(sys.argv) > 1 else os.getcwd()   # inputs_from is relative to the jobs file
 COMMON = r"C:\Users\MyPC\AppData\Roaming\MetaQuotes\Terminal\Common\Files\MIDAS"
-TERM = r"C:\Users\MyPC\AppData\Roaming\MetaQuotes\Terminal\D0E8209F77C8CF37AD8BF550E51FF075"
+TERM = r"C:\MT5_Cent" if CENT else r"C:\Users\MyPC\AppData\Roaming\MetaQuotes\Terminal\D0E8209F77C8CF37AD8BF550E51FF075"
+SERVER = "mt5-cent" if CENT else "mt5-terminal"
 OUTD = os.path.join(ROOT, "backtests")
 EXP = os.path.join(TERM, "MQL5", "Experts", "MIDAS") + os.sep
 TST = os.path.join(TERM, "MQL5", "Profiles", "Tester") + os.sep
@@ -22,7 +27,7 @@ MARK = sys.argv[3] if len(sys.argv) > 3 else "VARIANTS DONE"
 class MCP:
     """Minimal client for the terminal's MCP server; URL + token come from MT5/.mcp.json (git-ignored, never printed)."""
     def __init__(self):
-        c = json.load(open(os.path.join(ROOT, "MT5", ".mcp.json"), encoding="utf-8"))["mcpServers"]["mt5-terminal"]
+        c = json.load(open(os.path.join(ROOT, "MT5", ".mcp.json"), encoding="utf-8"))["mcpServers"][SERVER]
         self.url, self.auth, self.sid = c["url"], c["headers"]["Authorization"], None
         self._rpc("initialize", {"protocolVersion": "2025-03-26", "capabilities": {}, "clientInfo": {"name": "opt-queue", "version": "1"}})
         self._rpc("notifications/initialized", None, note=True)

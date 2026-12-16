@@ -1,3 +1,30 @@
+# Backtest MT5 trên tài khoản cent thật (16/12/2026, MT5_Cent, mã ...c, 2022-01→2026-12, 1000 USC/bot, M1 OHLC)
+
+`tools/opt_queue.py --cent`, phân tích `research/cent_check.py` → `research/cent_check_out.txt`. Cấu hình live, profile
+dùng chung với mã thường.
+
+| Bot | Mã thường: lệnh / avgR / PF | Mã cent: lệnh / avgR / PF | Cent 3%: cuối / DD |
+|---|---|---|---|
+| XAU | 81 / +0,78 / 2,46 | 55 / +0,57 / 1,98 | 2.246 USC / 30% |
+| US30 | 488 / +0,13 / 1,21 | **856 / +0,05 / 1,08** | 1.382 USC (1,5%) / 52% |
+| USTEC | 584 / +0,21 / 1,42 | 586 / +0,26 / 1,53 | 24.027 USC / 48% |
+| BTC | 588 / +0,24 / 1,46 | 581 / +0,21 / 1,39 | 23.581 USC / 50% |
+| ETH | 562 / +0,27 / 1,55 | 562 / +0,31 / 1,66 | 54.876 USC / 22% |
+
+US30c: spread/R trung vị 0,21% vs 1,58% ở mã thường → bộ lọc spread để lọt gần gấp đôi lệnh (2023–24: 163–175 lệnh/năm
+vs 24–48), lợi thế gần như mất. Bỏ US30 trên cent.
+
+Tài khoản chung 1000 USC ghép từ lệnh MT5 cent (MC 300 lần, "cháy" = −50%):
+
+| Cấu hình | Cháy | ×10 trong 12 tháng | ×10 trong 24 tháng | DD trung vị / p90 |
+|---|---|---|---|---|
+| 5 bot, 3% (US30 1,5%) | 3% | 51% | 94% | 50 / 66 |
+| **4 bot (không US30), 3%** | **2%** | 47% | **94%** | **46 / 62** |
+| 4 bot, 2% | 0% | 9% | 84% | 36 / 48 |
+| 4 bot, 4% | 6% | 65% | 94% | 54 / 69 |
+
+Đề xuất cho cent: XAU + USTEC + BTC + ETH, 3%/lệnh. Vẫn là trong mẫu (cấu hình bot chọn trên 2022–2026).
+
 # MIDAS mini: tài khoản cent (16/12/2026, TRONG MẪU, MC 300 lần, `research/cent_account.py`)
 
 Kiểm tra thật qua MCP tài khoản Standard Cent (Exness-MT5Real48, USC): CÓ XAUUSDc, US30c, USTECc, BTCUSDc, ETHUSDc
