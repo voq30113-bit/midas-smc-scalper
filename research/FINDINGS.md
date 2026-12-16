@@ -1,3 +1,33 @@
+# MIDAS mini: tài khoản $100, rủi ro cao (16/12/2026, MT5 Exness 2022–12/2026, M1 OHLC, TRONG MẪU)
+
+Muốn chạy $100 phải tắt 2 chốt của tài khoản $5.000: `InpMaxNotionalX` (15× vốn → vàng 0.01 lot ≈ $1.800 bị chặn hết, US30
+min 0.05 cũng vậy) và `InpUseCapitalFloor` (HALT vĩnh viễn ở DD 50%). Lot tối thiểu Exness: XAU/BTC 0.01, US30/USTEC 0.05,
+DE30 0.07, ETH 0.1 — ở 1% rủi ro hơn nửa số lệnh bị bỏ vì min lot rủi ro quá 1,5× mức muốn.
+
+MT5 từng bot riêng, $100, lãi kép không giới hạn (lợi nhuận $ / DD%):
+
+| Rủi ro | XAU | US30 | DE30 | USTEC | BTC | ETH |
+|---|---|---|---|---|---|---|
+| 2% | 43 / 20 (52 lệnh, min lot) | 334 / 32 | −9 / 11 (min lot) | 624 / 38 | 724 / 30 | 1.307 / 15 |
+| 4% | 490 / 17 | 388 / 59 | 2.024 / 46 | 1.708 / 64 | 8.261 / 58 | 17.421 / 28 |
+| 6% | 761 / 26 | 335 / 76 | 2.264 / 64 | 2.883 / 79 | 32.976 / 75 | 94.640 / 39 |
+| 8% | 2.091 / 31 | **−78 / 91** | 5.006 / 77 | 1.692 / 88 | 97.426 / 86 | 334.168 / 49 |
+| 10% | 4.134 / 36 | **−83 / 94** | 3.127 / 86 | 807 / 93 | 123.366 / 93 | 873.706 / 39 |
+
+Cả 6 bot chung 1 tài khoản (`research/mini100.py`, R từ journal 5 năm, lot tối thiểu thật, trần rủi ro mở 30%,
+ngừng lãi kép từ $10k; Monte Carlo 300 lần xáo kết quả lệnh từng bot; "cháy" = số dư ≤ $50):
+
+| Cấu hình | Lịch sử: tới $1k / $10k | MC: $1k trong 12 tháng | MC: $10k trong 24 tháng | MC: cháy ≥1 lần | MC: DD trung vị / p90 |
+|---|---|---|---|---|---|
+| 6 bot, 3% | 7,5 / 26 tháng | 47% | 58% | 4% | 49% / 65% |
+| 6 bot, 4% | 5,0 / 10 tháng | 73% | 85% | 13% | 57% / 75% |
+| 6 bot, 5% | 3,3 / 7,6 tháng | 84% | 94% | 18% | 66% / 81% |
+| bậc thang 10→7→5→3→2% | 1,8 / 10 tháng | 95% | – | 47% | 66% / 83% |
+| XAU+BTC+ETH, 4% | 7,1 / 25 tháng | 41% | 42% | 7% | 50% / 66% |
+
+Đủ 6 bot tốt hơn bộ rút gọn (đa dạng + nhiều lệnh). Trên 6% mỗi bot, chỉ số (DE30/USTEC/US30) bị "volatility drag":
+lợi nhuận giảm, US30 cháy. Đây là trần lạc quan: cấu hình được chọn trên chính dữ liệu này, tick thật kém hơn (vàng PF 3,8→2,8).
+
 # AMT / order flow proxy (Fabio Valentino) — không đạt (16/12/2026)
 
 Test đã đăng ký trước trên M1 Exness 2022–06/2025: USTEC mô hình 1: 70 lệnh, −0,118R, PF 0,79 (thua cả placebo);
