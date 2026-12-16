@@ -1,3 +1,29 @@
+# MIDAS mini $100: bậc thang tăng rủi ro có reset theo mốc (16/12/2026, TRONG MẪU, Monte Carlo 300 lần)
+
+Ý tưởng: rủi ro tăng từ BASE% lên TOP% khi tài khoản đi từ mốc S tới S×M (tăng theo log số dư); chạm S×M thì reset về
+BASE% và S = số dư mới. Dưới S giữ BASE%; biến thể "phanh" giảm nửa rủi ro khi số dư < 70% S. Cùng cách mô phỏng với
+mini100 (6 bot, min lot thật, trần rủi ro mở 30%, ngừng lãi kép từ $10k). Code: `research/reset_ladder.py`,
+kết quả đầy đủ (58 cấu hình): `research/reset_ladder_out.txt`.
+
+| Cấu hình | MC: cháy ≥1 | $1k trong 12 tháng | $10k trong 24 tháng | DD trung vị / p90 |
+|---|---|---|---|---|
+| cố định 3% | 4% | 47% | 57% | 49 / 65 |
+| cố định 4% | 13% | 73% | 84% | 57 / 75 |
+| cố định 5% | 18% | 84% | 94% | 66 / 81 |
+| bậc thang cũ 10/7/5/3/2 | 47% | 95% | 92% | 66 / 83 |
+| 4→10%, reset ×5 ($100→$500) | 16% | 75% | 89% | 69 / 82 |
+| 4→10%, KHÔNG reset | 17% | 74% | 89% | 83 / 95 |
+| 3→6%, reset ×2 | 6% | 58% | 74% | 54 / 68 |
+| 3→8%, reset ×5 + phanh | 2% | 58% | 69% | 60 / 76 |
+| 3→6%, reset ×2 + phanh | 2% | 51% | 64% | 52 / 64 |
+| 4% cố định + phanh (chu kỳ ×3) | 5% | 58% | 70% | 54 / 70 |
+
+Kết luận: (1) khả năng cháy gần như chỉ do rủi ro ở mức khởi đầu (BASE): 2% ≈ 0–1%, 3% ≈ 5–8%, 4% ≈ 13–17%.
+(2) Tăng TOP chỉ làm DD sâu hơn, gần như không nhanh hơn — 4→10% ×5 thua hẳn cố định 5% (chậm hơn, DD sâu hơn, cháy
+tương đương). (3) Reset có ích thật so với tăng không reset (DD trung vị 69% vs 83%). (4) Vùng an toàn có cải thiện:
+3→8% reset ×5 + phanh nhanh hơn cố định 3% (58% vs 47% tới $1k/12 tháng) mà cháy ít hơn (2% vs 4%). Chênh lệch vài %
+nằm trong sai số MC (±3%), và tất cả là trong mẫu.
+
 # Phase thị trường + hội đồng agent (16/12/2026, walk-forward 2023–2026, KHÔNG cải thiện đáng tin)
 
 Phase mỗi ngày = xu hướng 20 ngày (UP/RANGE/DOWN theo z-score) × biến động (ATR so với 1 năm), chỉ từ dữ liệu trước ngày đó.
