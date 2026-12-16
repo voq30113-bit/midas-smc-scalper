@@ -146,7 +146,10 @@ M1 OHLC; năm Y chọn bộ tốt nhất trên các năm trước, riêng cho t�
 | tối ưu lại theo phase xu hướng × biến động | 371,9 | 1,25 | 43,1 |
 
 Tune theo phase không hơn tối ưu lại một bộ chung, DD gần gấp rưỡi bộ live. Giữ lệnh 18h thay 12h (K=2.0, cùng lưới): BTC tệ hơn (111,9R vs
-139,7R, DD 22,5 vs 16,5); ETH nhiều R hơn (174,8 vs 150,5) nhưng DD gần gấp đôi (18,0 vs 9,9). Chưa đổi; đang sweep mịn 8–24h.
+139,7R, DD 22,5 vs 16,5); ETH nhiều R hơn (174,8 vs 150,5) nhưng DD gần gấp đôi (18,0 vs 9,9). Sweep mịn 8–24h (K=2.0, 2022–2026, `research/hold_sweep_out.txt`):
+BTC 12h tốt nhất cả tổng R lẫn R/DD (139,7R, DD 16,5); các mức khác nhiễu, không có vùng ổn định → giữ 12h. ETH tăng đều
+theo thời gian giữ (12h 150,5R → 20h 187,7R → 22h 190,1R) nhưng DD từ 9,9 lên 17–21R; R/DD tốt nhất vẫn là 12h (15,2 vs
+11,0 ở 20h). Giữ 12h cho cả hai; ETH 20h là ứng viên theo dõi, chưa đổi.
 
 **Chấm điểm bóng (live, từ 16/12/2026):** `Agent/shadow_scorer.py` chạy trong mỗi chu kỳ Agent, mô hình đóng băng
 `Agent/shadow_model.json` (sha 01d098756e78, học trên 3.121 lệnh backtest 2022-01 → 2026-12-04). Hai panel: `vol` và
