@@ -1,0 +1,56 @@
+
+US30: grid ('InpMomK', 'InpMomSL_ATR')  full-period sumR per set: {(1.5, 2.0): 19.3, (1.5, 3.0): 20.6, (1.5, 4.0): 15.4, (2.0, 2.0): 40.4, (2.0, 3.0): 67.8, (2.0, 4.0): 25.5, (2.5, 2.0): 48.3, (2.5, 3.0): 23.7, (2.5, 4.0): 19.9}
+  2023: global (2.0, 3.0)  per-phase {'UP': (2.0, 3.0), 'RANGE': (2.0, 2.0), 'DOWN': (2.0, 3.0)}
+  2024: global (2.0, 3.0)  per-phase {'UP': (2.5, 3.0), 'RANGE': (2.0, 2.0), 'DOWN': (2.0, 3.0)}
+  2025: global (2.0, 3.0)  per-phase {'UP': (2.0, 3.0), 'RANGE': (2.0, 2.0), 'DOWN': (2.5, 2.0)}
+  2026: global (2.0, 3.0)  per-phase {'UP': (1.5, 4.0), 'RANGE': (2.0, 2.0), 'DOWN': (2.5, 2.0)}
+  live                   n  431  sumR   58.2  PF  1.21  DD(R)  24.6
+  global re-opt          n  431  sumR   58.2  PF  1.21  DD(R)  24.6
+  per-phase trend        n  420  sumR   71.1  PF  1.24  DD(R)  30.1
+  per-phase trend+vol    n  412  sumR   84.2  PF  1.29  DD(R)  35.6
+
+DE30: grid ('InpOpMinutes', 'InpOpLastMin')  full-period sumR per set: {(30.0, 120.0): 78.9, (30.0, 180.0): 85.5, (30.0, 240.0): 87.1, (60.0, 120.0): 109.9, (60.0, 180.0): 111.4, (60.0, 240.0): 106.2, (90.0, 120.0): 56.9, (90.0, 180.0): 52.8, (90.0, 240.0): 47.5}
+  2023: global (30.0, 120.0)  per-phase {'UP': (30.0, 120.0), 'RANGE': (30.0, 240.0), 'DOWN': (30.0, 120.0)}
+  2024: global (30.0, 120.0)  per-phase {'UP': (30.0, 120.0), 'RANGE': (30.0, 240.0), 'DOWN': (30.0, 120.0)}
+  2025: global (60.0, 180.0)  per-phase {'UP': (60.0, 120.0), 'RANGE': (60.0, 180.0), 'DOWN': (60.0, 120.0)}
+  2026: global (60.0, 180.0)  per-phase {'UP': (60.0, 120.0), 'RANGE': (30.0, 240.0), 'DOWN': (30.0, 120.0)}
+  live                   n  668  sumR   76.2  PF  1.28  DD(R)  14.1
+  global re-opt          n  693  sumR   31.3  PF   1.1  DD(R)  51.3
+  per-phase trend        n  714  sumR   33.1  PF   1.1  DD(R)  43.6
+  per-phase trend+vol    n  663  sumR   35.0  PF  1.12  DD(R)  34.0
+
+USTEC: grid ('InpOpMinutes', 'InpOpLastMin')  full-period sumR per set: {(30.0, 120.0): 61.8, (30.0, 180.0): 62.1, (30.0, 240.0): 72.0, (60.0, 120.0): 113.1, (60.0, 180.0): 119.9, (60.0, 240.0): 119.8, (90.0, 120.0): 76.0, (90.0, 180.0): 66.1, (90.0, 240.0): 59.6}
+  2023: global (60.0, 180.0)  per-phase {'UP': (30.0, 180.0), 'RANGE': (60.0, 180.0), 'DOWN': (30.0, 120.0)}
+  2024: global (60.0, 180.0)  per-phase {'UP': (30.0, 240.0), 'RANGE': (60.0, 180.0), 'DOWN': (30.0, 120.0)}
+  2025: global (60.0, 240.0)  per-phase {'UP': (30.0, 120.0), 'RANGE': (60.0, 240.0), 'DOWN': (30.0, 120.0)}
+  2026: global (60.0, 180.0)  per-phase {'UP': (30.0, 180.0), 'RANGE': (60.0, 240.0), 'DOWN': (60.0, 180.0)}
+  live                   n  473  sumR   93.5  PF  1.39  DD(R)  24.5
+  global re-opt          n  483  sumR   87.5  PF  1.35  DD(R)  24.5
+  per-phase trend        n  503  sumR   78.0  PF  1.28  DD(R)  30.7
+  per-phase trend+vol    n  503  sumR   61.4  PF  1.22  DD(R)  32.1
+
+BTC: grid ('InpShkK', 'InpShkHoldH')  full-period sumR per set: {(1.5, 6.0): 84.7, (1.5, 12.0): 147.4, (1.5, 18.0): 172.7, (2.0, 6.0): 75.6, (2.0, 12.0): 139.7, (2.0, 18.0): 111.9, (2.5, 6.0): 54.8, (2.5, 12.0): 82.7, (2.5, 18.0): 45.4}
+  2023: global (2.0, 12.0)  per-phase {'UP': (1.5, 18.0), 'RANGE': (1.5, 12.0), 'DOWN': (2.5, 12.0)}
+  2024: global (2.0, 12.0)  per-phase {'UP': (2.0, 18.0), 'RANGE': (1.5, 12.0), 'DOWN': (2.5, 12.0)}
+  2025: global (1.5, 18.0)  per-phase {'UP': (1.5, 18.0), 'RANGE': (1.5, 12.0), 'DOWN': (2.5, 12.0)}
+  2026: global (1.5, 18.0)  per-phase {'UP': (1.5, 18.0), 'RANGE': (1.5, 12.0), 'DOWN': (2.5, 12.0)}
+  live                   n  467  sumR   90.3  PF  1.38  DD(R)  16.5
+  global re-opt          n  648  sumR  118.0  PF  1.33  DD(R)  37.1
+  per-phase trend        n  722  sumR  116.9  PF  1.31  DD(R)  25.8
+  per-phase trend+vol    n  635  sumR   86.0  PF  1.25  DD(R)  21.1
+
+ETH: grid ('InpShkK', 'InpShkHoldH')  full-period sumR per set: {(1.5, 6.0): 80.5, (1.5, 12.0): 161.7, (1.5, 18.0): 161.4, (2.0, 6.0): 81.6, (2.0, 12.0): 150.5, (2.0, 18.0): 174.8, (2.5, 6.0): 91.4, (2.5, 12.0): 132.7, (2.5, 18.0): 159.5}
+  2023: global (2.0, 18.0)  per-phase {'UP': (2.0, 12.0), 'RANGE': (2.0, 18.0), 'DOWN': (2.0, 18.0)}
+  2024: global (2.0, 18.0)  per-phase {'UP': (2.0, 12.0), 'RANGE': (2.0, 18.0), 'DOWN': (2.0, 18.0)}
+  2025: global (2.0, 18.0)  per-phase {'UP': (2.5, 18.0), 'RANGE': (2.0, 18.0), 'DOWN': (2.0, 18.0)}
+  2026: global (2.0, 18.0)  per-phase {'UP': (1.5, 12.0), 'RANGE': (2.0, 18.0), 'DOWN': (2.0, 18.0)}
+  live                   n  455  sumR   98.9  PF  1.42  DD(R)   9.9
+  global re-opt          n  450  sumR  114.6  PF  1.45  DD(R)  18.0
+  per-phase trend        n  456  sumR  113.6  PF  1.45  DD(R)  16.5
+  per-phase trend+vol    n  504  sumR  105.2  PF  1.38  DD(R)  15.9
+
+ALL 5 bots, out of sample 2023-2026:
+  live                   n 2494  sumR  417.0  avgR  0.167  PF  1.33  DD(R)  29.7
+  global re-opt          n 2705  sumR  409.6  avgR  0.151  PF  1.28  DD(R)  47.3
+  per-phase trend        n 2815  sumR  412.7  avgR  0.147  PF  1.27  DD(R)  47.6
+  per-phase trend+vol    n 2717  sumR  371.9  avgR  0.137  PF  1.25  DD(R)  43.1
