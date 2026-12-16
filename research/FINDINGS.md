@@ -1,17 +1,18 @@
 # MIDAS mini: tài khoản cent (16/12/2026, TRONG MẪU, MC 300 lần, `research/cent_account.py`)
 
-Cent = lot tối thiểu 0,0001 lot chuẩn → hết vấn đề min lot. Nhưng tài khoản cent thường chỉ có forex + kim loại (nguồn
-bên thứ ba không thống nhất — phải kiểm tra trên Exness). $100, "cháy" = −50%:
+Kiểm tra thật qua MCP tài khoản Standard Cent (Exness-MT5Real48, USC): CÓ XAUUSDc, US30c, USTECc, BTCUSDc, ETHUSDc
+(chưa thấy DE30c). Hợp đồng nhỏ hơn 100 lần (XAUUSDc 1 oz/lot, BTCUSDc 0,01 BTC/lot) → hết vấn đề lot tối thiểu.
+(Nhận định trước "cent chỉ có forex + kim loại" từ nguồn bên thứ ba là SAI với tài khoản này.) $100, "cháy" = −50%:
 
-| Trường hợp | Rủi ro | Cháy | ×10 trong 48 tháng | Trung vị sau 5 năm |
+| Trường hợp | Rủi ro | Cháy | ×10 trong 24 tháng | Lệnh bị bỏ |
 |---|---|---|---|---|
-| chỉ vàng, chuẩn | 4% / 8% | 0% / 2% | 7% / 50% | $485 / $2.041 |
-| chỉ vàng, cent | 4% / 8% | 0% / 7% | 15% / 58% | $684 / $3.304 |
-| 6 bot, chuẩn | 3% / 4% | 5% / 9% | 95% / 91% | ~$128k / ~$182k (trần $10k) |
-| 6 bot, cent | 3% / 4% | 3% / 9% | 97% / 91% | ~$138k / ~$191k |
+| 6 bot, chuẩn | 2% / 3% / 4% | 1% / 5% / 9% | 74% / 91% / 90% | 9% / 4% / 1% |
+| 5 bot (không DE30), cent | 2% / 3% / 4% | 0% / 1% / 10% | 88% / 96% / 89% | 0% |
+| 6 bot, cent | 2% / 3% / 4% | 0% / 3% / 9% | 96% / 97% / 91% | 0% |
 
-Cent giúp vàng vào đủ lệnh ở rủi ro thấp, nhưng chỉ vàng (~16 lệnh/năm) thì tăng chậm. Với đủ 6 bot, cent chỉ cải thiện
-nhẹ ở 3%, không đổi ở 4–5%. Giá trị lớn nhất của cent: chạy live tiền thật với rủi ro rất nhỏ để kiểm chứng.
+Cent cho phép chạy rủi ro thấp (2–3%) mà không bị bỏ lệnh → gần như không cháy mà vẫn ×10 trong 2 năm ở đa số
+kịch bản. Ở 4–5% cent không khác chuẩn. Cấu hình "nhanh mà an toàn" cho $100: cent, 5 bot, 3%. Chưa kiểm: spread/phí
+của mã cent (phải backtest trên chính XAUUSDc… trước khi dùng).
 
 # MIDAS mini: vốn tối thiểu (16/12/2026, TRONG MẪU, Monte Carlo 300 lần)
 

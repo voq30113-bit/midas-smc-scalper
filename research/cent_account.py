@@ -45,10 +45,10 @@ if __name__ == "__main__":
     for e in ev: by.setdefault(e[2], []).append(e[3])
     q = lambda xs, f: sorted(xs)[int(f * (len(xs) - 1))]
     lines.append("case                         C    risk | hist final  DD  skip | MC bust  x10<=24m  x10<=48m  final p50   DD p50")
-    for name, bots in (("gold only", {"XAU"}), ("all six bots", set(M.BOTS))):
+    for name, bots in (("gold only", {"XAU"}), ("all six bots", set(M.BOTS)), ("five, no DE30", set(M.BOTS) - {"DE30"})):
         for cent in (False, True):
             for C in (100,):
-                for risk in ((3, 4, 6, 8, 10) if name == "gold only" else (3, 4, 5)):
+                for risk in ((3, 4, 6, 8, 10) if name == "gold only" else (2, 3, 4, 5)):
                     rnd = random.Random(risk * 7 + cent)
                     res = [sim([(o, c, b, rnd.choice(by[b]), pl) for o, c, b, pr, pl in ev], C, risk, cent, bots) for _ in range(300)]
                     h = sim(ev, C, risk, cent, bots)
