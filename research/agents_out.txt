@@ -1,0 +1,23 @@
+trades with all features: 3121
+baseline 2023-2026: n 2530  sumR 476.9  R per unit risk 0.188  DD(R) 28.0
+
+agent set                         policy  sumR   R/unit-risk  DD(R)  perm-p   ($100 @4%: final / peakDD)
+  price                            size    477.5     0.194     28.0   0.33    $   100882 / 66.6%
+  price                            skip    317.5     0.198     18.5   0.36    $    56064 / 58.8%
+  vol                              size    505.2     0.200     34.1   0.09    $   119429 / 77.4%
+  vol                              skip    294.0     0.178     32.7   0.48    $    45361 / 77.1%
+  cross                            size    442.6     0.172     38.2   0.58    $   103573 / 82.3%
+  cross                            skip    288.3     0.176     27.0   0.43    $    45450 / 70.0%
+  macro                            size    404.2     0.170     30.7   0.90    $    73492 / 79.3%
+  macro                            skip    238.7     0.173     24.6   0.76    $    18391 / 66.7%
+  bot                              size    475.0     0.189     33.9   0.30    $   111811 / 84.8%
+  bot                              skip    285.5     0.183     25.4   0.42    $    38412 / 73.5%
+  price+vol                        size    490.5     0.199     29.4   0.19    $   116053 / 74.3%
+  price+vol                        skip    298.7     0.187     22.6   0.46    $    49883 / 64.0%
+  price+vol+cross                  size    465.9     0.191     31.3   0.24    $   102645 / 75.8%
+  price+vol+cross                  skip    283.8     0.185     21.2   0.37    $    41069 / 63.7%
+  price+vol+cross+bot              size    488.6     0.205     31.2   0.05    $   107936 / 80.8%
+  price+vol+cross+bot              skip    301.4     0.207     18.9   0.12    $    55823 / 56.4%
+  price+vol+cross+macro+bot        size    473.3     0.205     29.1   0.13    $   105029 / 73.8%
+  price+vol+cross+macro+bot        skip    268.7     0.207     20.7   0.27    $    43951 / 61.9%
+  baseline (all trades x1)         -       476.9     0.188     28.0    -      $   117107 / 71.0%

@@ -143,6 +143,11 @@ def cycle():
         if d.type != "hold" and last.get(sym) != d.reason:          # log a health decision once, not every cycle
             append_log({"t": now.isoformat(), "bot": sym, "type": d.type, "reason": d.reason})
         last[sym] = d.reason if d.type != "hold" else None
+    try:                                                          # analyst panel, shadow mode: scores live trades, changes nothing
+        import shadow_scorer
+        state["shadow"] = shadow_scorer.run(mt5)
+    except Exception as e:
+        print("shadow scoring failed:", e)
     state["updated_utc"] = now.strftime("%Y-%m-%d %H:%M:%S"); state["phase"] = 1; state["mode"] = "observe-only"
     json.dump(state, open(STATE, "w", encoding="utf-8"), indent=1)
     print(json.dumps({s: v.get("regime") for s, v in state["regimes"].items()}))

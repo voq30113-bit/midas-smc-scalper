@@ -1,3 +1,38 @@
+# Phase thị trường + hội đồng agent (16/12/2026, walk-forward 2023–2026, KHÔNG cải thiện đáng tin)
+
+Phase mỗi ngày = xu hướng 20 ngày (UP/RANGE/DOWN theo z-score) × biến động (ATR so với 1 năm), chỉ từ dữ liệu trước ngày đó.
+Mọi phép thử: học trên các năm trước, chấm trên năm sau (2023, 2024, 2025, 2026). Dữ liệu: D1 Exness + 11 chuỗi FRED
+(lùi theo ngày công bố). Code: `research/phases.py`, `research/agents.py`, `research/phase_tune_mt5.py`.
+
+**Agent tune theo phase** (bật/tắt, chỉ long, chỉ short cho mỗi bot × phase; journal 6 bot, 2.530 lệnh ngoài mẫu):
+gốc 476,9R → thận trọng 421,6R → "tham" 341,5R. Quy luật năm trước không lặp lại năm sau; tối ưu càng mạnh càng tệ.
+Kể cả biết trước phase 20 ngày tới (không thể) cũng chỉ +19R (+4%): bot đã chịu được mọi phase.
+
+**Agent vĩ mô** dự đoán phase 20 ngày tới (ridge-logistic, refit hàng tháng): vàng 40% đúng, thua "luôn đoán phase phổ
+biến nhất" (53%); 5 mã khác 45–53% vs 55–58%. Tương quan vĩ mô–vàng đổi dấu theo năm (lợi suất thực: +0,23 / +0,32 /
+−0,14 / −0,29 / −0,12 cho 2022…2026) → chỉ để tham khảo.
+
+**Hội đồng 5 agent** chấm từng lệnh lúc vào (giá, biến động, liên thị trường, vĩ mô, phong độ bot; ridge trên R, nhân rủi ro
+×1,5 / ×1 / ×0,5 theo tercile; p = 500 hoán vị điểm trong từng năm):
+
+| Agent | Tổng R | R / đơn vị rủi ro | p |
+|---|---|---|---|
+| gốc | 476,9 | 0,188 | – |
+| giá | 477,5 | 0,194 | 0,33 |
+| biến động | 505,2 | 0,200 | 0,09 |
+| liên thị trường | 442,6 | 0,172 | 0,58 |
+| vĩ mô | 404,2 | 0,170 | 0,90 |
+| phong độ bot | 475,0 | 0,189 | 0,30 |
+| giá+biến động+liên thị trường+bot | 488,6 | 0,205 | 0,05 |
+
+18 tổ hợp đã thử → một p≈0,05 là mức may rủi bình thường. Không đưa vào bot.
+
+**Chấm điểm bóng (live, từ 16/12/2026):** `Agent/shadow_scorer.py` chạy trong mỗi chu kỳ Agent, mô hình đóng băng
+`Agent/shadow_model.json` (sha 01d098756e78, học trên 3.121 lệnh backtest 2022-01 → 2026-12-04). Hai panel: `vol` và
+`pvcb` (giá+biến động+liên thị trường+bot). Ghi `Agent/shadow_scores.csv` (không commit) + tóm tắt vào agent_state.
+Không đổi gì trên bot. 10 lệnh live đầu (7–15/12) được chấm sau khi đóng — điểm chỉ dùng dữ liệu trước ngày vào lệnh nên
+giống hệt chấm lúc vào. Xét lại sau ~3 tháng: lệnh HIGH có hơn rõ lệnh LOW không.
+
 # MIDAS mini: tài khoản $100, rủi ro cao (16/12/2026, MT5 Exness 2022–12/2026, M1 OHLC, TRONG MẪU)
 
 Muốn chạy $100 phải tắt 2 chốt của tài khoản $5.000: `InpMaxNotionalX` (15× vốn → vàng 0.01 lot ≈ $1.800 bị chặn hết, US30

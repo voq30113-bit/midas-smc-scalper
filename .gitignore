@@ -25,3 +25,4 @@
 !research/*.md
 !research/*.txt
 tools/midas_local_server.log
+!Agent/shadow_model.json

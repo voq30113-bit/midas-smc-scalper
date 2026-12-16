@@ -1,0 +1,77 @@
+trades 3121 2022-01-03 -> 2026-12-04
+
+== 1. Bot x phase (current phase at entry, 2022-2026, descriptive) ==
+  XAU    UP-L  15/+1.29 | UP-H   9/+0.16 | RA-L  28/+1.12 | RA-H  20/+0.15 | DO-L   1/+4.18 | DO-H   8/+0.43
+  US30   UP-L  83/+0.28 | UP-H  37/+0.33 | RA-L 153/+0.19 | RA-H 107/+0.25 | DO-L  27/+0.05 | DO-H  81/-0.34
+  DE30   UP-L 158/+0.10 | UP-H  43/-0.10 | RA-L 275/+0.17 | RA-H 248/+0.23 | DO-L  22/-0.23 | DO-H  72/-0.01
+  USTEC  UP-L 145/+0.20 | UP-H  22/+1.55 | RA-L 190/+0.11 | RA-H 140/+0.13 | DO-L  15/-0.45 | DO-H  72/+0.36
+  BTC    UP-L  91/+0.47 | UP-H  31/-0.14 | RA-L 258/+0.36 | RA-H 103/+0.02 | DO-L  44/-0.04 | DO-H  61/+0.12
+  ETH    UP-L  66/+0.38 | UP-H  34/-0.27 | RA-L 257/+0.46 | RA-H  83/+0.32 | DO-L  53/+0.04 | DO-H  69/-0.18
+  (cell = trades/avgR)  direction split:
+  XAU    UP-L  11/+0.60 | UP-S  13/+1.10 | RA-L  32/+0.64 | RA-S  16/+0.86 | DO-L   6/+0.91 | DO-S   3/+0.73
+  US30   UP-L  65/+0.33 | UP-S  55/+0.26 | RA-L 141/+0.25 | RA-S 119/+0.18 | DO-L  57/-0.20 | DO-S  51/-0.30
+  DE30   UP-L 178/+0.07 | UP-S  23/-0.01 | RA-L 284/+0.21 | RA-S 239/+0.20 | DO-L  10/+0.01 | DO-S  84/-0.07
+  USTEC  UP-L 161/+0.38 | UP-S   6/+0.52 | RA-L 195/-0.03 | RA-S 135/+0.32 | DO-L  11/+1.11 | DO-S  76/+0.10
+  BTC    UP-L  60/+0.29 | UP-S  62/+0.34 | RA-L 177/+0.24 | RA-S 184/+0.28 | DO-L  45/+0.14 | DO-S  60/-0.01
+  ETH    UP-L  51/+0.07 | UP-S  49/+0.25 | RA-L 154/+0.56 | RA-S 186/+0.32 | DO-L  52/+0.14 | DO-S  70/-0.25
+  every bot by GOLD's phase:
+  XAU    gold UP     24/+0.87 t+1.7 | gold RANGE  48/+0.71 t+1.5 | gold DOWN    9/+0.85 t+1.1
+  US30   gold UP    150/+0.12 t+0.7 | gold RANGE 247/+0.21 t+1.5 | gold DOWN   91/-0.04 t-0.2
+  DE30   gold UP    262/+0.10 t+1.3 | gold RANGE 441/+0.16 t+2.7 | gold DOWN  115/+0.14 t+1.2
+  USTEC  gold UP    180/+0.14 t+0.9 | gold RANGE 313/+0.32 t+2.4 | gold DOWN   91/-0.05 t-0.3
+  BTC    gold UP    180/+0.29 t+2.3 | gold RANGE 323/+0.26 t+2.6 | gold DOWN   85/+0.04 t+0.2
+  ETH    gold UP    182/+0.35 t+2.2 | gold RANGE 299/+0.30 t+3.2 | gold DOWN   81/-0.02 t-0.1
+
+== 2. Tuning agent, walk-forward (train = all years before, test = that year) ==
+  rules for 2026 (trend, cautious): {'ETH|DOWN': 'long'}
+  rules for 2026 (trend+vol, cautious): {'BTC|DOWN-LOW': 'short', 'ETH|DOWN-HIGH': 'long', 'ETH|DOWN-LOW': 'long', 'ETH|UP-HIGH': 'off', 'US30|DOWN-HIGH': 'off'}
+  baseline                           trades  2530  sumR   476.9  avgR  0.188  PF  1.37  DD(R)   28.0
+  trend/cautious                     trades  2336  sumR   421.6  avgR   0.18  PF  1.36  DD(R)   24.7
+  trend/greedy                       trades  1963  sumR   341.5  avgR  0.174  PF  1.36  DD(R)   30.0
+  trend+vol/cautious                 trades  2360  sumR   442.1  avgR  0.187  PF  1.37  DD(R)   31.0
+  trend+vol/greedy                   trades  1787  sumR   342.2  avgR  0.191  PF  1.38  DD(R)   31.1
+
+== 3. Macro agent: forward 20-day trend phase, walk-forward monthly refit, 2023-2026 ==
+  features: real_yield, d_real_yield_20d, d_y10_20d, d_y2_20d, d_breakeven_20d, usd_ret_20d, usd_ret_60d, vix, d_vix_20d, d_fedfunds_60d, nfci, cpi_yoy, curve_2s10s
+  XAUUSD  macro only   {'days': 1009, 'n_eff': 50, 'acc': 0.405, 'persistence': 0.464, 'majority_class': 0.533}
+  XAUUSD  macro+price  {'days': 1009, 'n_eff': 50, 'acc': 0.362, 'persistence': 0.464, 'majority_class': 0.533}
+  US30    macro only   {'days': 1011, 'n_eff': 50, 'acc': 0.531, 'persistence': 0.392, 'majority_class': 0.548}
+  US30    macro+price  {'days': 1011, 'n_eff': 50, 'acc': 0.535, 'persistence': 0.392, 'majority_class': 0.548}
+  DE30    macro only   {'days': 988, 'n_eff': 49, 'acc': 0.501, 'persistence': 0.421, 'majority_class': 0.58}
+  DE30    macro+price  {'days': 988, 'n_eff': 49, 'acc': 0.481, 'persistence': 0.421, 'majority_class': 0.58}
+  USTEC   macro only   {'days': 1011, 'n_eff': 50, 'acc': 0.474, 'persistence': 0.461, 'majority_class': 0.564}
+  USTEC   macro+price  {'days': 1011, 'n_eff': 50, 'acc': 0.461, 'persistence': 0.461, 'majority_class': 0.564}
+  BTCUSD  macro only   {'days': 1426, 'n_eff': 71, 'acc': 0.466, 'persistence': 0.424, 'majority_class': 0.582}
+  BTCUSD  macro+price  {'days': 1426, 'n_eff': 71, 'acc': 0.453, 'persistence': 0.424, 'majority_class': 0.582}
+  ETHUSD  macro only   {'days': 1426, 'n_eff': 71, 'acc': 0.452, 'persistence': 0.463, 'majority_class': 0.572}
+  ETHUSD  macro+price  {'days': 1426, 'n_eff': 71, 'acc': 0.461, 'persistence': 0.463, 'majority_class': 0.572}
+  gold: correlation of each macro feature with gold's next-20-day return, by year
+    real_yield         +0.23 +0.32 -0.14 -0.29 -0.12
+    d_real_yield_20d   -0.15 +0.28 -0.17 -0.18 +0.22
+    d_y10_20d          -0.23 +0.30 -0.20 -0.17 +0.25
+    d_y2_20d           -0.27 +0.18 -0.15 -0.24 +0.09
+    d_breakeven_20d    -0.13 +0.21 -0.18 -0.03 +0.14
+    usd_ret_20d        -0.07 +0.33 -0.27 +0.13 -0.03
+    usd_ret_60d        -0.17 +0.29 +0.02 +0.33 +0.13
+    vix                -0.03 +0.28 -0.04 -0.18 -0.09
+    d_vix_20d          +0.10 +0.31 +0.09 +0.06 -0.04
+    d_fedfunds_60d     -0.00 -0.07 +0.32 -0.21 -0.39
+    nfci               -0.01 -0.15 +0.14 -0.28 -0.29
+    cpi_yoy            -0.47 +0.10 +0.15 +0.35 -0.12
+    curve_2s10s        -0.12 +0.10 -0.19 -0.01 +0.21
+
+== 4. Bots switched by phase, out of sample 2023-2026 ==
+  rules trained on the trade's realised forward phase, then applied with:
+  baseline                           trades  2530  sumR   476.9  avgR  0.188  PF  1.37  DD(R)   28.0
+  oracle (true future phase)         trades  2368  sumR   495.8  avgR  0.209  PF  1.43  DD(R)   28.0
+  macro-predicted phase              trades  2387  sumR   463.9  avgR  0.194  PF  1.39  DD(R)   28.0
+  persistence (current phase)        trades  2379  sumR   456.5  avgR  0.192  PF  1.39  DD(R)   28.0
+
+== 5. $100 account, 6 bots at 4%, 2023-2026 out-of-sample trades only ==
+  baseline                       final $117106.85  peakDD  71.0%  busts 0  months_to {1000: 16.1, 10000: 25.5, 100000: 46.1}
+  trend/cautious                 final $ 87314.65  peakDD  72.1%  busts 0  months_to {1000: 16.4, 10000: 33.3}
+  trend/greedy                   final $ 60724.87  peakDD  73.1%  busts 0  months_to {1000: 24.5, 10000: 34.5}
+  trend+vol/cautious             final $102743.48  peakDD  74.7%  busts 0  months_to {1000: 16.4, 10000: 25.8, 100000: 46.5}
+  trend+vol/greedy               final $ 69508.12  peakDD  68.5%  busts 0  months_to {1000: 21.3, 10000: 34.3}
+  oracle                         final $122687.65  peakDD  72.9%  busts 0  months_to {1000: 16.3, 10000: 24.7, 100000: 45.5}
+  macro-predicted                final $112570.65  peakDD  71.1%  busts 0  months_to {1000: 16.1, 10000: 23.8, 100000: 45.9}
