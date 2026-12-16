@@ -1,0 +1,64 @@
+
+==== kv25: 2025-01 -> 2026-12 ====
+1+2. per bot on its own $100: MT5 final / DD / trades   vs  simulator on the same trades
+  XAU    base  4.0 add  0.0  MT5 $       238 DD   15% n   31   | sim $       238 DD   15%
+  XAU    base  4.0 add 0.75  MT5 $       296 DD   15% n   32   | sim $       295 DD   15%
+  XAU    base 5.01 add  0.0  MT5 $       262 DD   22% n   35   | sim $       261 DD   22%
+  XAU    base 5.01 add 0.75  MT5 $       298 DD   22% n   35   | sim $       298 DD   22%
+  US30   base  2.0 add  0.0  MT5 $       419 DD   29% n  200   | sim $       420 DD   29%
+  US30   base  2.0 add  0.3  MT5 $       413 DD   29% n  225   | sim $       413 DD   29%
+  US30   base  4.0 add  0.0  MT5 $       487 DD   55% n  276   | sim $       488 DD   55%
+  US30   base  4.0 add  0.3  MT5 $       311 DD   58% n  270   | sim $       312 DD   57%
+  DE30   base 3.77 add  0.0  MT5 $       631 DD   45% n  244   | sim $       628 DD   45%
+  DE30   base 3.77 add 0.57  MT5 $       134 DD   49% n   75   | sim $       134 DD   49%
+  DE30   base  4.0 add  0.0  MT5 $       614 DD   48% n  249   | sim $       615 DD   47%
+  DE30   base  4.0 add 0.57  MT5 $       779 DD   43% n  275   | sim $       777 DD   43%
+  USTEC  base 3.28 add  0.0  MT5 $       280 DD   46% n  224   | sim $       283 DD   46%
+  USTEC  base 3.28 add 0.49  MT5 $       326 DD   46% n  225   | sim $       326 DD   46%
+  USTEC  base  4.0 add  0.0  MT5 $       312 DD   54% n  229   | sim $       312 DD   54%
+  USTEC  base  4.0 add 0.49  MT5 $       375 DD   55% n  229   | sim $       376 DD   55%
+  BTC    base  4.0 add  0.0  MT5 $       220 DD   30% n   72   | sim $       220 DD   30%
+  BTC    base  4.0 add 0.72  MT5 $       205 DD   30% n   75   | sim $       205 DD   30%
+  BTC    base 4.83 add  0.0  MT5 $       229 DD   40% n   96   | sim $       230 DD   40%
+  BTC    base 4.83 add 0.72  MT5 $       182 DD   40% n   96   | sim $       182 DD   40%
+  ETH    base  4.0 add  0.0  MT5 $       539 DD   25% n  196   | sim $       377 DD   29%
+  ETH    base  4.0 add 0.76  MT5 $       509 DD   33% n  196   | sim $       372 DD   35%
+  ETH    base  5.1 add  0.0  MT5 $       641 DD   31% n  197   | sim $       430 DD   36%
+  ETH    base  5.1 add 0.76  MT5 $       714 DD   31% n  197   | sim $       363 DD   43%
+3. shared $100 account (six bots), replayed from the MT5 trades
+  kelly 4% + reset x3 (EA ladder)    real path $    49687 DD  51% busts 0 1k@9.2m | MC bust 0.12  $1k<=12m 0.69  $10k<=24m 0.94  DD 57/72
+  kelly 4% flat                      real path $    41048 DD  48% busts 0 1k@9.8m | MC bust 0.11  $1k<=12m 0.67  $10k<=24m 0.94  DD 54/70
+  equal 4% flat                      real path $    53800 DD  53% busts 0 1k@9.2m | MC bust 0.10  $1k<=12m 0.71  $10k<=24m 0.94  DD 56/73
+  equal 5% flat                      real path $    76168 DD  60% busts 0 1k@9.0m | MC bust 0.15  $1k<=12m 0.84  $10k<=24m 0.98  DD 62/81
+
+==== kv22: 2022-01 -> 2026-12 ====
+1+2. per bot on its own $100: MT5 final / DD / trades   vs  simulator on the same trades
+  XAU    base  4.0 add  0.0  MT5 $       590 DD   25% n   82   | sim $       592 DD   25%
+  XAU    base  4.0 add 0.75  MT5 $       691 DD   35% n   83   | sim $       626 DD   35%
+  XAU    base 5.01 add  0.0  MT5 $       636 DD   28% n   83   | sim $       635 DD   28%
+  XAU    base 5.01 add 0.75  MT5 $       825 DD   37% n   83   | sim $       824 DD   37%
+  US30   base  2.0 add  0.0  MT5 $       434 DD   29% n  221   | sim $       434 DD   29%
+  US30   base  2.0 add  0.3  MT5 $       429 DD   32% n  241   | sim $       427 DD   32%
+  US30   base  4.0 add  0.0  MT5 $       488 DD   65% n  308   | sim $       487 DD   65%
+  US30   base  4.0 add  0.3  MT5 $       311 DD   71% n  312   | sim $       316 DD   71%
+  DE30   base 3.77 add  0.0  MT5 $      1648 DD   43% n  729   | sim $      1648 DD   43%
+  DE30   base 3.77 add 0.57  MT5 $      2205 DD   43% n  751   | sim $      1972 DD   44%
+  DE30   base  4.0 add  0.0  MT5 $      2124 DD   46% n  751   | sim $      2075 DD   46%
+  DE30   base  4.0 add 0.57  MT5 $      1163 DD   55% n  721   | sim $      1427 DD   52%
+  USTEC  base 3.28 add  0.0  MT5 $      1228 DD   58% n  567   | sim $      1228 DD   58%
+  USTEC  base 3.28 add 0.49  MT5 $      1319 DD   65% n  566   | sim $      1319 DD   65%
+  USTEC  base  4.0 add  0.0  MT5 $      1808 DD   65% n  579   | sim $      1807 DD   65%
+  USTEC  base  4.0 add 0.49  MT5 $      1437 DD   71% n  579   | sim $      1437 DD   70%
+  BTC    base  4.0 add  0.0  MT5 $      8361 DD   53% n  574   | sim $      5789 DD   53%
+  BTC    base  4.0 add 0.72  MT5 $     14653 DD   64% n  575   | sim $      7633 DD   55%
+  BTC    base 4.83 add  0.0  MT5 $     17392 DD   62% n  586   | sim $     10458 DD   62%
+  BTC    base 4.83 add 0.72  MT5 $     31798 DD   65% n  586   | sim $     19710 DD   62%
+  ETH    base  4.0 add  0.0  MT5 $     17521 DD   38% n  558   | sim $     11674 DD   38%
+  ETH    base  4.0 add 0.76  MT5 $     23580 DD   44% n  559   | sim $     14034 DD   43%
+  ETH    base  5.1 add  0.0  MT5 $     46838 DD   47% n  563   | sim $     28346 DD   47%
+  ETH    base  5.1 add 0.76  MT5 $     51639 DD   58% n  563   | sim $     30121 DD   54%
+3. shared $100 account (six bots), replayed from the MT5 trades
+  kelly 4% + reset x3 (EA ladder)    real path $   234185 DD  61% busts 0 1k@5.0m | MC bust 0.09  $1k<=12m 0.72  $10k<=24m 0.92  DD 59/76
+  kelly 4% flat                      real path $   211333 DD  60% busts 0 1k@5.0m | MC bust 0.09  $1k<=12m 0.72  $10k<=24m 0.90  DD 56/75
+  equal 4% flat                      real path $   205145 DD  62% busts 0 1k@5.3m | MC bust 0.09  $1k<=12m 0.66  $10k<=24m 0.86  DD 55/74
+  equal 5% flat                      real path $   263270 DD  63% busts 0 1k@5.0m | MC bust 0.13  $1k<=12m 0.75  $10k<=24m 0.91  DD 62/81

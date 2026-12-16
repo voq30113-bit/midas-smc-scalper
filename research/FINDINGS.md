@@ -1,3 +1,27 @@
+# Xác nhận MT5: Kelly 4% + reset ×3 trên $100 (16/12/2026) — KHÔNG xác nhận được lợi thế
+
+MT5 chạy từng bot trên $100 riêng (M1 OHLC, ratchet có sẵn của EA: InpUseRatchet, InpRatchetPct 200, InpScaleStepPct 40,
+InpScaleAddPct 0,15 × gốc), 2 giai đoạn, 4 biến thể/bot. Code `research/kv_check.py`, kết quả `research/kv_check_out.txt`.
+
+Bộ mô phỏng khớp MT5 trong ~1% với vàng, US30, DE30, USTEC (kể cả bậc thang + ratchet). Với BTC/ETH, MT5 cho kết quả cao
+hơn mô phỏng (vd. ETH 2025–26: $539 vs $377): EA đặt lot crypto hơi lớn hơn bản replay (chưa rõ nguyên nhân) → mô phỏng
+thận trọng với crypto.
+
+Tài khoản chung $100 ghép từ lệnh MT5 thật (Monte Carlo 300 lần):
+
+| Cấu hình | 2025–26: cháy / $1k≤12m / $10k≤24m / DD | 2022–26: cháy / $1k≤12m / $10k≤24m / DD |
+|---|---|---|
+| Kelly 4% + reset ×3 | 12% / 69% / 94% / 57 | 9% / 72% / 92% / 59 |
+| Kelly 4% cố định | 11% / 67% / 94% / 54 | 9% / 72% / 90% / 56 |
+| đều 4% cố định | 10% / 71% / 94% / 56 | 9% / 66% / 86% / 55 |
+| đều 5% cố định | 15% / 84% / 98% / 62 | 13% / 75% / 91% / 62 |
+
+Với lệnh MT5 thật, Kelly + reset KHÔNG ít cháy hơn "đều 4%" (mức giảm 1/3 ở mô phỏng trước không lặp lại); mọi chênh
+lệch nằm trong sai số MC. Điều chắc chắn: mức rủi ro chung quyết định tốc độ và khả năng cháy; chia theo Kelly giúp US30
+an toàn hơn hẳn (2%: DD 29% vs 4%: DD 55%) mà gần như không mất lãi. Hiện tượng "kẹt min lot": DE30 Kelly + bậc thang
+2025–26 sụt sớm rồi chỉ vào 75 lệnh (min lot 0,07 rủi ro quá 1,5× mức muốn) — tài khoản nhỏ có thể "chết lâm sàng" mà
+không cháy.
+
 # MIDAS mini $100: tune rủi ro "nhanh mà an toàn" — học 2022–2024, kiểm tra 2025–2026 (16/12/2026)
 
 Ghép 3 cơ chế: (a) chia rủi ro theo chất lượng bot (Kelly từng bot, co 50% về trung bình; "sqrt" = căn bậc hai, nhẹ hơn),
