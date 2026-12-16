@@ -1,3 +1,20 @@
+# MIDAS mini: vốn tối thiểu (16/12/2026, TRONG MẪU, Monte Carlo 300 lần)
+
+Rủi ro ở lot tối thiểu Exness (lệnh 2025–26, trung vị / p90): XAU $4,8/$10,3 · US30 $5,8/$9,1 · DE30 $10,0/$17,3 ·
+USTEC $3,7/$6,7 · BTC $8,2/$13,2 · ETH $3,3/$6,4. Để 90% lệnh vào đúng mức 4% (US30 2%) cần khoảng $300.
+Mô phỏng (`research/min_capital.py`, "cháy" = mất 50% vốn ban đầu):
+
+| Vốn | 4% (US30 2%): cháy / ×10 trong 24 tháng / lệnh bị bỏ | 3% (US30 1,5%): cháy / ×10 / bỏ |
+|---|---|---|
+| $100 | 10% / 88% / 3% | 3% / 94% / 7% |
+| $200 | 7% / 92% / 0% | 3% / 96% / 1% |
+| $300 | 7% / 93% / 0% | 2% / 97% / 0% |
+| $500 | 4% / 96% / 0% | 2% / 98% / 0% |
+| $1.000–2.000 | 5–6% / 94–95% / 0% | 1–2% / 97–98% / 0% |
+
+Dưới $200 lot tối thiểu làm tăng rủi ro cháy; từ ~$500 trở lên không còn cải thiện — phần còn lại là rủi ro của chính
+chiến lược. Mức rủi ro % ảnh hưởng nhiều hơn số vốn.
+
 # Xác nhận MT5: Kelly 4% + reset ×3 trên $100 (16/12/2026) — KHÔNG xác nhận được lợi thế
 
 MT5 chạy từng bot trên $100 riêng (M1 OHLC, ratchet có sẵn của EA: InpUseRatchet, InpRatchetPct 200, InpScaleStepPct 40,
