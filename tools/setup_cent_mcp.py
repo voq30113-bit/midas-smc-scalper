@@ -9,11 +9,32 @@ and the MIDAS Agent would talk to the wrong terminal. This script:
     the terminal's own MCP settings) and adds "mt5-cent" / "metaeditor-cent" to MT5/.mcp.json (git-ignored).
 The key is never printed. The MIDAS Agent keeps using "mt5-terminal" (the main terminal) only.
 
-    python tools/setup_cent_mcp.py [C:\\MT5_Cent] [22355]
+    python tools/setup_cent_mcp.py [C:\\MT5_Cent] [22355]   # set ports + store key (copy the key first, press Enter)
+    python tools/setup_cent_mcp.py --test                    # with the copy running: does the stored key log in?
 """
-import getpass, json, os, re, subprocess, sys
+import getpass, json, os, re, subprocess, sys, urllib.request, urllib.error
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+CFG = os.path.join(ROOT, "MT5", ".mcp.json")
+
+if "--test" in sys.argv:
+    srv = json.load(open(CFG, encoding="utf-8"))["mcpServers"].get("mt5-cent")
+    if not srv:
+        sys.exit("mt5-cent is not in MT5/.mcp.json yet")
+    body = json.dumps({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-03-26",
+                       "capabilities": {}, "clientInfo": {"name": "cent-test", "version": "1"}}}).encode()
+    req = urllib.request.Request(srv["url"], body, {**srv["headers"], "Content-Type": "application/json",
+                                                     "Accept": "application/json, text/event-stream"})
+    try:
+        urllib.request.urlopen(req, timeout=10).read()
+        print("OK: the cent terminal answered and accepted the key")
+    except urllib.error.HTTPError as e:
+        print("the cent terminal answered but refused the key (HTTP %d) - copy the key again and rerun the setup" % e.code)
+    except Exception as e:
+        print("no answer on", srv["url"], "- is C:\\MT5_Cent running (with /portable) and MCP enabled?", type(e).__name__)
+    sys.exit()
+argv = [a for a in sys.argv if not a.startswith("--")]
+sys.argv = argv
 inst = sys.argv[1] if len(sys.argv) > 1 else r"C:\MT5_Cent"
 base = int(sys.argv[2]) if len(sys.argv) > 2 else 22355
 ini = os.path.join(inst, "config", "assistant.ini")
@@ -33,9 +54,15 @@ for sec, port in (("MetaEditor", base), ("MetaTrader", base + 1)):
 open(ini, "w", encoding="utf-16").write(text)
 print(f"{inst}: MetaEditor -> :{base}, MetaTrader -> :{base + 1}")
 
-key = getpass.getpass("Paste the copy's MCP API key (hidden; Enter to skip): ").strip()
+key = getpass.getpass("Paste the key (hidden), or just press Enter to take it from the clipboard: ").strip()
+if not key:
+    key = subprocess.run(["powershell", "-NoProfile", "-Command", "Get-Clipboard"], capture_output=True, text=True).stdout.strip()
+key = "".join(ch for ch in key if ch.isprintable() and not ch.isspace())
+if key.lower().startswith("bearer"):
+    key = key[6:]
 if key:
-    cfgp = os.path.join(ROOT, "MT5", ".mcp.json")
+    print(f"key received: {len(key)} characters (not shown)")
+    cfgp = CFG
     cfg = json.load(open(cfgp, encoding="utf-8"))
     for name, port in (("metaeditor-cent", base), ("mt5-cent", base + 1)):
         cfg["mcpServers"][name] = {"type": "http", "url": f"http://127.0.0.1:{port}/mcp",
