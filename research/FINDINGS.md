@@ -1,3 +1,26 @@
+# Ghép v3.2 làm bot vàng thứ hai cạnh bot live v44? (19/12/2026, `research/v32_combo.py`)
+
+Dữ liệu: backtest đơn v3.2 (Exness XAUUSD M5, M1 OHLC, $5k, 2%, 2021-01→2026-12-13; 582 lệnh lấy từ log tester,
+lãi đã trừ swap/phí theo tỷ lệ cho khớp báo cáo +$11,513) và journal bot live (85 lệnh). Ghép = cộng % lãi/lỗ từng lệnh
+vào một tài khoản chung theo thời điểm đóng lệnh; DD tính trên số dư đóng lệnh (chưa tính lệnh đang mở).
+
+- Trùng thời điểm: 12/85 lệnh live (14%) mở cùng lúc với một lệnh v3.2, 11 trong số đó cùng chiều. Giữ lệnh TB: v3.2 6.2h, live 1.8h.
+- Tương quan lãi/lỗ: ngày +0.05, tuần −0.03, tháng −0.08 → gần như độc lập.
+
+| Kịch bản | Cuối kỳ | CAGR | Max DD | Tháng tệ nhất | CAGR/DD |
+|---|---|---|---|---|---|
+| Chỉ live | $11,759 | 15.5% | 11.9% | −5.6% | 1.30 |
+| Chỉ v3.2 (2%) | $16,162 | 21.8% | 27.5% | −9.9% | 0.79 |
+| Live + v3.2 @0.5% | $16,303 | 22.0% | 9.7% | −4.2% | **2.27** |
+| Live + v3.2 @1% | $22,101 | 28.4% | 13.6% | −6.1% | 2.08 |
+| Live + v3.2 @2% | $38,010 | 40.7% | 22.9% | −10.2% | 1.78 |
+| Live x1.5 một mình | $17,094 | 23.0% | 17.5% | −8.3% | 1.31 |
+
+Theo năm (live / v3.2): 2021 −2%/−4%, 2022 +10%/+46%, 2023 −1%/+5%, 2024 +28%/+29%, 2025 +2%/+111%, 2026 +68%/−19%.
+
+Kết luận: v3.2 ở 0.5–1% là bổ sung tốt hơn hẳn việc tăng risk bot live (cùng mức lãi, DD thấp hơn) vì hai bot gần như không tương quan.
+Rủi ro: lãi v3.2 dồn vào 2022 và 2025, năm 2026 đang lỗ −19%; PF chỉ 1.16 nên nhạy với spread/trượt giá thật. Nên chạy demo trước.
+
 # Bản MIDAS vàng cũ (v2.1–v3.4) backtest lại trên Exness (19/12/2026)
 
 MT5 Exness, XAUUSD M5, M1 OHLC, vốn $5.000, 2021-01-01 → 2026-12-13. Input lấy đúng từ report cũ, rủi ro như report
