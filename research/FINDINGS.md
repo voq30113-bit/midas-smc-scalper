@@ -1,3 +1,22 @@
+# Bản MIDAS vàng cũ (v2.1–v3.4) backtest lại trên Exness (19/12/2026)
+
+MT5 Exness, XAUUSD M5, M1 OHLC, vốn $5.000, 2021-01-01 → 2026-12-13. Input lấy đúng từ report cũ, rủi ro như report
+(v3.x: 2%, v2.1: 0,15% + growth mode; tham số tính theo point của v2.1 nhân 10 vì vàng Exness có 3 chữ số).
+Bot live (v44, x17_ohlc_XAU) chạy ở rủi ro 2% cố định để so sánh. "Lệnh" là số giao dịch MT5 đếm (gồm cả chốt một phần).
+
+| Bản | Lệnh | Lãi | PF | DD | Lãi%/DD% | PF 21–22 / 23–24 / 25–26 |
+|---|---|---|---|---|---|---|
+| v2.1 | 757 | +$1.554 | 1,15 | 18,3% | 1,7 | 1,06 / 1,28 / 1,10 |
+| v3.2 | 806 | +$11.513 | 1,16 | 33,3% | 6,9 | 1,22 / 1,15 / 1,15 |
+| v3.3 | 388 | +$7.610 | 1,19 | 40,5% | 3,8 | 1,30 / 1,23 / 1,17 |
+| v3.4 | 318 | +$9.406 | 1,23 | 38,3% | 4,9 | 1,51 / 1,47 / 1,11 |
+| **live v44** | 124 | +$6.759 | **2,30** | **13,8%** | **9,8** | 1,50 / 1,97 / 2,69 |
+
+Report cũ (dữ liệu MetaQuotes/FivePercent) đẹp hơn trên Exness (vd v3.2: PF 1,34, +$27k). v3.2 là bản cũ tốt nhất:
+nhiều lệnh nhất và dương ở cả 3 giai đoạn, nhưng lợi thế mỏng (PF ~1,15) nên DD cao. Bot live ít lệnh hơn ~6 lần
+nhưng lãi trên mỗi đơn vị sụt vốn cao gấp ~1,4 lần v3.2 và đang tốt dần lên (PF 2,69 ở 2025–26), còn v3.4 yếu đi (1,11).
+Chưa kiểm tra: tương quan lệnh giữa v3.2 và bot live (nếu thấp, v3.2 có thể là bot vàng thứ hai ở rủi ro nhỏ).
+
 # Backtest MT5 trên tài khoản cent thật (16/12/2026, MT5_Cent, mã ...c, 2022-01→2026-12, 1000 USC/bot, M1 OHLC)
 
 `tools/opt_queue.py --cent`, phân tích `research/cent_check.py` → `research/cent_check_out.txt`. Cấu hình live, profile

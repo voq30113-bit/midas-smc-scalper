@@ -101,7 +101,7 @@ def run(sid, job):
     t, e = sid.call("tester_prepare_config", {"mql5_program_path": ex5, "symbol": sym, "model": job.get("model", "m1 ohlc"),
                  "timeframe": job.get("tf", "M5"), "from_date": job["from"] + "T00:00:00", "to_date": job["to"] + "T00:00:00",
                  "deposit": job.get("deposit", 5000), "deposit_currency": "USD", "leverage": 500, "execution_delay": 0,
-                 "output_path": cfg, "optimization": True, "genetic": False, "optimization_criterion": "custom_max",
+                 "output_path": cfg, "optimization": True, "genetic": False, "optimization_criterion": job.get("criterion", "custom_max"),
                  "forward_mode": 0})
     log("cfg", name, e, t[:200])
     # a cached optimisation is replayed without running passes (= no journals): clear the cache and old frames
