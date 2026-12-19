@@ -1,3 +1,23 @@
+# v3.2: giảm số lệnh có tạo lợi thế thật không? (19/12/2026, `MIDAS_Gold_SMC_v3.2x.mq5`)
+
+Lưới 72 tổ hợp trên v3.2x (lõi v3.2 giữ nguyên; tất cả tùy chọn mới tắt = v3.2): co giãn thông số $ theo giá {tắt, ref 1800},
+lệnh tối đa/ngày {1,3,5}, bỏ SL > k×ATR {tắt, 2.5, 5}, râu quét {0.50, 0.65}, FVG tối thiểu {$0.3, $0.6}.
+Chạy riêng 2021–2024 (chọn) và 2025-01→2026-12-13 (kiểm tra), $5k, 2%, M1 OHLC Exness. Trước đó: lưới 144 tổ hợp bật/tắt
+BOS/M1/CHoCH/TP1/partial/ladder trên 2021–2024 → cấu hình gốc gần tốt nhất (tắt xác nhận M1 làm hỏng hẳn).
+
+| Cấu hình | 2021–24: lệnh / PF / lãi / DD | 2025–26: lệnh / PF / lãi / DD |
+|---|---|---|
+| v3.2 gốc | 440 / 1.18 / $4,272 / 24.4% | 366 / 1.15 / $3,622 / 33.1% |
+| Tốt nhất 2021–24 (scale, 1 lệnh/ngày, râu 0.65, FVG 0.6) | 174 / **1.59** / $4,876 / 15.2% | 154 / **1.01** / $102 / 25.7% |
+| Ít lệnh nhất (SL ≤ 2.5 ATR, râu 0.65, FVG 0.6) | 25 / 2.15 / $1,104 / 9.4% | 26 / 0.82 / −$196 / 11.3% |
+| Chỉ co giãn theo giá (ref 1800) | 401 / 1.16 / $2,976 / 30.6% | 282 / 1.26 / $4,617 / 28.9% |
+
+- Tương quan PF giữa hai giai đoạn trên 72 tổ hợp: **−0.62**. Lọc càng chặt thì càng đẹp ở 2021–24 và càng tệ ở 2025–26 = dò số.
+- Ở 2025–26, nhiều lệnh hơn đi cùng lãi/DD tốt hơn (tương quan +0.69). Giảm lệnh KHÔNG tạo lợi thế thật cho v3.2.
+- Co giãn thông số $ theo giá: tốt hơn ở 2025–26 nhưng tệ hơn ở 2021–24, chưa đủ chắc để thay bản gốc.
+
+Kết luận: giữ nguyên v3.2 gốc. Lợi thế của nó nằm ở số lệnh nhiều với lãi nhỏ mỗi lệnh; cắt lệnh chỉ cắt mẫu chứ không lọc ra lệnh tốt.
+
 # Ghép v3.2 làm bot vàng thứ hai cạnh bot live v44? (19/12/2026, `research/v32_combo.py`)
 
 Dữ liệu: backtest đơn v3.2 (Exness XAUUSD M5, M1 OHLC, $5k, 2%, 2021-01→2026-12-13; 582 lệnh lấy từ log tester,
