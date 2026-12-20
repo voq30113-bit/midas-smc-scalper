@@ -45,7 +45,10 @@ def sim(ev, risk, mult, cap_pct=30.0):
             if bal <= C / 2: bust = True
         if bal24 is None and (o - t0).days >= 730: bal24 = bal
         if bust: break
-        r = risk * (0.5 if bot == "US30" else mult if bot == "V32" else 1.0)
+        if isinstance(risk, dict):  # per-bot risk %; v3.2 gets mult as an absolute %
+            r = mult if bot == "V32" else risk[bot]
+        else:
+            r = risk * (0.5 if bot == "US30" else mult if bot == "V32" else 1.0)
         want = min(bal, M.SIZE_CAP) * r / 100.0
         lot = math.floor(want / per_lot / 0.01 + 1e-9) * 0.01
         k = "V32" if bot == "V32" else "other"

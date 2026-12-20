@@ -1,3 +1,31 @@
+# Xác nhận MT5 tài khoản $200 + risk theo bot ("Kelly") (20/12/2026, `mb200_check.py`, `mb200_kelly.py`)
+
+MT5 chạy từng bot riêng trên $200, 2022-01→2026-12-13, M1 OHLC, risk cố định (tắt ladder/ratchet/capital floor), rồi ghép
+lệnh MT5 vào một tài khoản chung $200 (cùng engine `mini200_v32.py`). Kết quả chi tiết: `mb200_check_out.txt`, `mb200_kelly_out.txt`.
+Replay lịch sử từ lệnh MT5 khớp mô phỏng Python (4% không v3.2: $196k vs $200k).
+
+Từng bot riêng ($200, 3% / 4%; US30 1,5 / 2%; v3.2 2 / 4%) — cuối kỳ / DD: XAU $737 / 22% → $1,304 / 19% · US30 $314 / 25% → $429 / 56% ·
+DE30 $2,442 / 36% → $3,919 / 46% · USTEC $2,547 / 53% → $3,634 / 64% · BTC $6,385 / 46% → $16,771 / 58% · ETH $11,574 / 22% → $33,800 / 28% ·
+v3.2 $1,220 / 29% → $1,476 / 56% (lợi thế mỏng: risk cao chỉ khuếch đại dao động).
+
+Tài khoản chung, Kelly = tỷ trọng học 2022–2024 (XAU 5,01 · ETH 5,1 · BTC 4,83 · DE30 3,77 · USTEC 3,28 · US30 2,0).
+"oos" = Monte Carlo chỉ rút R của 2025–2026 (ngoài mẫu với tỷ trọng). MC 300 lần, sai số ±2 điểm %.
+
+| Cấu hình | v3.2 | Lịch sử: cuối / DD | MC toàn kỳ: vỡ / số dư 24th p50 / DD p50 | MC oos: vỡ / số dư 24th p50 |
+|---|---|---|---|---|
+| đều 4% (US30 2) | 0 | $196k / 55% | 7,3% / $41.6k / 54% | 10,7% / $37.2k |
+| đều 4% | 2% | $216k / 43% | 7,3% / $50.8k / 53% | 8,3% / $41.4k |
+| đều 3% (US30 1,5) | 0 | $142k / 52% | 2,7% / $29.9k / 45% | 7,0% / $22.3k |
+| Kelly TB 4% (XAU/ETH ~5%) | 0 | $224k / 49% | 8,3% / $52.9k / 55% | 12,0% / $40.7k |
+| **Kelly trần 4%** (ETH 4 · XAU 3,9 · BTC 3,8 · DE30 3,0 · USTEC 2,6 · US30 1,6) | 0 | $167k / 51% | **3,3%** / $37.7k / 48% | **6,3%** / $23.8k |
+| **Kelly trần 4%** | 2% | $185k / **37%** | 3,3% / $40.5k / 48% | 6,0% / $28.6k |
+| Kelly TB 3% | 0 | $159k / 51% | 1,7% / $33.5k / 47% | 8,7% / $20.8k |
+
+Kết luận: "đều 4%" so với "đều 3%" cho ~1,4–1,7× số dư sau 24 tháng nhưng vỡ gấp ~1,5–2,5 lần và DD trung vị +9 điểm.
+Kelly trần 4% nằm giữa: vỡ gần bằng 3% (3,3% / 6,3% oos), số dư hơn 3% khoảng 7–25%; thêm v3.2 2% giảm DD lịch sử còn 37%
+mà không tăng vỡ. Kelly TB 4% (XAU/ETH ~5%) nhanh nhất nhưng vỡ cao nhất — không đáng. Lợi thế của Kelly ở đây chủ yếu đến
+từ việc giảm risk USTEC/DE30/US30 (DD riêng cao), không phải từ tăng risk bot tốt.
+
 # Tài khoản nhỏ $200 rủi ro cao + thêm v3.2 (20/12/2026, `research/mini200_v32.py`)
 
 Replay như `mini100.py` (6 bot live, journal x15 2022-01→2026-12, lot tối thiểu Exness, quy tắc min-lot 1.5x, trần rủi ro mở 30%)
