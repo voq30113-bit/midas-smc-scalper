@@ -1,3 +1,21 @@
+# Tài khoản nhỏ $200 rủi ro cao + thêm v3.2 (20/12/2026, `research/mini200_v32.py`)
+
+Replay như `mini100.py` (6 bot live, journal x15 2022-01→2026-12, lot tối thiểu Exness, quy tắc min-lot 1.5x, trần rủi ro mở 30%)
++ 533 lệnh v3.2 cùng giai đoạn (từ backtest MT5 đơn). Risk v3.2 = risk chính × hệ số. MC 300 lần; vỡ = còn một nửa vốn.
+
+| Risk chính | v3.2 × | Lịch sử: cuối kỳ / DD | MC: vỡ / x10 trong 24 tháng / số dư tháng 24 (p50) / DD p50 |
+|---|---|---|---|
+| 4% | 0 | $200k / 50.8% | 9.0% / 91.0% / $48.8k / 53.6% |
+| 4% | 0.5 | $218k / 44.4% | 6.7% / 93.3% / $53.5k / 52.8% |
+| 4% | 1.0 | $233k / 41.3% | 6.3% / 93.7% / $59.2k / 52.9% |
+| 3% | 0 | $143k / 52.4% | 3.7% / 94.7% / $28.4k / 46.5% |
+| 3% | 0.5 | $155k / 49.1% | 4.0% / 95.3% / $31.4k / 45.8% |
+| 3% | 1.0 | $168k / 38.0% | 3.7% / 96.3% / $34.1k / 46.3% |
+
+- v3.2 hầu như luôn vào được lệnh (bỏ 0–22/533 do lot tối thiểu), kể cả với $200.
+- Thêm v3.2 tăng lãi 8–18% và giảm DD lịch sử, giảm nhẹ xác suất vỡ ở 4%; ở 3% xác suất vỡ không đổi. DD trung vị MC gần như không đổi.
+- Lợi ích có nhưng nhỏ; lợi thế v3.2 mỏng (+0.13R/lệnh, 2026 đang âm) nên hệ số 0.5 là mức thận trọng.
+
 # v3.2: giảm số lệnh có tạo lợi thế thật không? (19/12/2026, `MIDAS_Gold_SMC_v3.2x.mq5`)
 
 Lưới 72 tổ hợp trên v3.2x (lõi v3.2 giữ nguyên; tất cả tùy chọn mới tắt = v3.2): co giãn thông số $ theo giá {tắt, ref 1800},
