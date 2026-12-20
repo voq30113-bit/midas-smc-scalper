@@ -26,6 +26,12 @@ Kelly trần 4% nằm giữa: vỡ gần bằng 3% (3,3% / 6,3% oos), số dư h
 mà không tăng vỡ. Kelly TB 4% (XAU/ETH ~5%) nhanh nhất nhưng vỡ cao nhất — không đáng. Lợi thế của Kelly ở đây chủ yếu đến
 từ việc giảm risk USTEC/DE30/US30 (DD riêng cao), không phải từ tăng risk bot tốt.
 
+Real tick vs M1 OHLC (MT5, $200, 2025-01→2026-12-13, mỗi bot riêng; lãi / PF / DD / lệnh):
+- Vàng live (x17): 3% OHLC $274 / 3,25 / 13,1% / 51 → real tick $193 / 2,50 / 11,0% / 50 (tổng R 35,4 → 26,9, −24%); 4% $380 / 3,04 → $249 / 2,28.
+- v3.2: 2% OHLC $520 / 1,22 / 36,2% / 274 → real tick $479 / 1,20 / 38,9% / 274 (−8%); 4% $570 / 1,16 → $467 / 1,13 / 45,9%.
+v3.2 giữ được lợi thế mỏng khi chạy tick thật (ít nhạy hơn bot vàng live); bot vàng live mất ~1/4 lãi nhưng vẫn PF 2,3–2,5.
+Các con số tài khoản chung ở trên dùng M1 OHLC → phần vàng hơi lạc quan.
+
 # Tài khoản nhỏ $200 rủi ro cao + thêm v3.2 (20/12/2026, `research/mini200_v32.py`)
 
 Replay như `mini100.py` (6 bot live, journal x15 2022-01→2026-12, lot tối thiểu Exness, quy tắc min-lot 1.5x, trần rủi ro mở 30%)
