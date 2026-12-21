@@ -1,3 +1,27 @@
+# ĐÃ CHỌN — tài khoản nhỏ rủi ro cao: Kelly trần 4% + v3.2 2% + nấc risk theo số dư (21/12/2026)
+
+Bộ người dùng chốt cho tài khoản $200. Code: `research/mini200_v32.py` (`TIERS`, `stake`), report `research/mb200_report.py --tiers`
+(file HTML/CSV trong `reports/`, không commit). Replay từ lệnh MT5 (M1 OHLC), min lot Exness, trần rủi ro mở 30%.
+
+Risk gốc mỗi lệnh: ETH 4,00 · vàng live 3,93 · BTC 3,79 · DE30 2,96 · USTEC 2,57 · v3.2 2,00 · US30 1,57 (%).
+Nấc theo số dư (hệ số × risk gốc; không còn khóa khối lượng ở $10k):
+
+| Số dư | ≤ $10k | $10–20k | $20–35k | $35–60k | $60–100k | ≥ $100k |
+|---|---|---|---|---|---|---|
+| Hệ số | 100% | 85% | 70% | 55% | 45% | 37,5% (ETH 1,5%) |
+
+| Bắt đầu $200 | Cuối kỳ | DD tối đa | MC: vỡ / số dư 24th p50 |
+|---|---|---|---|
+| 01/2025 → 12/2026 | $65.7k (2025 +2,504%, 2026 +1,162%) | −46,8% | 3% / $81.6k |
+| 01/2022 → 12/2026 | $7,48M (không thực tế: lot vàng 236, ETH 5.400 cuối kỳ) | −46,2% (12/2022) | 2,3% (oos 5,7%) / $61.5k |
+
+So với khóa $10k (bản cũ, 2025→: $43.2k / −47,5%) và sàn 1,5% ($57.9k / −47,4%): lãi cao nhất, DD như nhau. Từ 2022: DD đầu kỳ
+tăng 37% → 46% (vùng $10–35k risk còn cao). Trên vài trăm nghìn $ cần khóa khối lượng (thanh khoản). Vàng hơi lạc quan
+(tick thật: −1/4 lãi).
+
+Theo thứ trong tuần (R TB/lệnh, 2022–26, chỉ tham khảo, không lọc): T2 +0,22 · T3 +0,13 · T4 +0,22 · T5 +0,29 · T6 +0,25.
+Ngày tốt nhất từng năm: 2022 T5 · 2023 T5 · 2024 T4 · 2025 T2 · 2026 T4; ngày kém nhất đổi theo năm (T5 2025 ≈ 0R) → không ổn định.
+
 # Xác nhận MT5 tài khoản $200 + risk theo bot ("Kelly") (20/12/2026, `mb200_check.py`, `mb200_kelly.py`)
 
 MT5 chạy từng bot riêng trên $200, 2022-01→2026-12-13, M1 OHLC, risk cố định (tắt ladder/ratchet/capital floor), rồi ghép
