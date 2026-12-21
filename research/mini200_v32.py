@@ -31,7 +31,21 @@ def load():
     return ev
 
 
-def sim(ev, risk, mult, cap_pct=30.0, floor=0.0):
+TIERS = [(10000, 1.0), (20000, 0.85), (35000, 0.70), (60000, 0.55), (100000, 0.45), (float("inf"), 0.375)]
+
+
+def tier_scale(bal):
+    """Risk multiplier by balance: full risk up to $10k, steps down to 37.5% from $100k (top bot 4% -> 1.5%)."""
+    return next(f for lim, f in TIERS if bal < lim or lim == float("inf"))
+
+
+def stake(bal, r, floor=0.0, tiers=False):
+    if tiers:
+        return bal * r * tier_scale(bal) / 100.0
+    return max(min(bal, M.SIZE_CAP) * r, bal * min(r, floor)) / 100.0
+
+
+def sim(ev, risk, mult, cap_pct=30.0, floor=0.0, tiers=False):
     """floor: above SIZE_CAP the stake never falls below min(r, floor)% of the balance."""
     bal, peak, mdd, bust, open_pos, t0 = C, C, 0.0, False, [], ev[0][0]
     x10 = None; n = {"V32": [0, 0], "other": [0, 0]}; bal24 = None
@@ -50,7 +64,7 @@ def sim(ev, risk, mult, cap_pct=30.0, floor=0.0):
             r = mult if bot == "V32" else risk[bot]
         else:
             r = risk * (0.5 if bot == "US30" else mult if bot == "V32" else 1.0)
-        want = max(min(bal, M.SIZE_CAP) * r, bal * min(r, floor)) / 100.0
+        want = stake(bal, r, floor, tiers)
         lot = math.floor(want / per_lot / 0.01 + 1e-9) * 0.01
         k = "V32" if bot == "V32" else "other"
         if lot < MIN_LOT[bot]:
