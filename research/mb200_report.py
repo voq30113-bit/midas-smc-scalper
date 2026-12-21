@@ -17,7 +17,7 @@ C = V.C
 NAMES = {"XAU": "Vàng (live)", "US30": "US30", "DE30": "DE30", "USTEC": "USTEC", "BTC": "BTC", "ETH": "ETH", "V32": "Vàng v3.2"}
 
 
-def logged(ev, cap_pct=30.0):
+def logged(ev, cap_pct=30.0, floor=0.0):
     """Same rules as mini200_v32.sim, keeping every trade taken."""
     bal, open_pos, out, skip = C, [], [], {}
     for o, c, bot, pr, per_lot in ev:
@@ -25,7 +25,7 @@ def logged(ev, cap_pct=30.0):
         while open_pos and open_pos[0][0] <= o:
             bal += open_pos.pop(0)[1]
         r = V32 if bot == "V32" else RISK[bot]
-        want = min(bal, V.M.SIZE_CAP) * r / 100.0
+        want = max(min(bal, V.M.SIZE_CAP) * r, bal * min(r, floor)) / 100.0
         lot = math.floor(want / per_lot / 0.01 + 1e-9) * 0.01
         if lot < V.MIN_LOT[bot]:
             if V.MIN_LOT[bot] * per_lot > want * 1.5:
@@ -70,12 +70,14 @@ def svg_line(xs, ys, w, h, logy=False, fill_down=False, color="#257de0", yfmt=st
 if __name__ == "__main__":
     streams = {b: (lambda e: e[max(e)])(MB.mt5_passes(b)[1]) for b in MB.BOTS}
     base = sorted(sum(streams.values(), []))
-    START = dt.datetime.fromisoformat(sys.argv[1]) if len(sys.argv) > 1 else None
+    args = [a for a in sys.argv[1:] if not a.startswith("--floor=")]
+    FLOOR = float(next((a[8:] for a in sys.argv[1:] if a.startswith("--floor=")), 0))
+    START = dt.datetime.fromisoformat(args[0]) if args else None
     if START: base = [e for e in base if e[0] >= START]
     t0 = base[0][0]
     ev = sorted(base + [e for e in V.load() if e[2] == "V32" and e[0] >= t0])
-    tr, skip = logged(ev)
-    h = V.sim(ev, RISK, V32)
+    tr, skip = logged(ev, floor=FLOOR)
+    h = V.sim(ev, RISK, V32, floor=FLOOR)
     path = sorted(tr, key=lambda x: x["close"])
     final, mdd = path[-1]["bal"], max(t["dd"] for t in path)
     assert abs(final - h["final"]) < 1 and abs(mdd - h["mdd"]) < 0.1, (final, h)
@@ -94,7 +96,7 @@ if __name__ == "__main__":
     mc = {}
     for nm, pool in (("Toàn kỳ 2022–2026", by_all), ("Chỉ R 2025–2026 (ngoài mẫu)", by_oos)):
         rnd = random.Random(2026)
-        res = [V.sim([(o, c, b, rnd.choice(pool[b]), pl) for o, c, b, pr, pl in ev], RISK, V32) for _ in range(300)]
+        res = [V.sim([(o, c, b, rnd.choice(pool[b]), pl) for o, c, b, pr, pl in ev], RISK, V32, floor=FLOOR) for _ in range(300)]
         q = lambda xs, f: sorted(xs)[int(f * (len(xs) - 1))]
         mc[nm] = dict(bust=100 * sum(r["bust"] for r in res) / 300, x10=100 * sum(r["x10"] <= 24 for r in res) / 300,
                       b24=q([r["bal24"] for r in res], .5), b24lo=q([r["bal24"] for r in res], .1),
@@ -180,7 +182,7 @@ td:first-child,th:first-child{{text-align:left}} th{{color:var(--mut);font-weigh
 .wrap{{position:relative}} .tip{{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:4px 8px;font-size:12px;display:none;white-space:nowrap}}
 ul{{padding-left:18px}} li{{margin:3px 0}}
 </style></head><body>
-<h1>MIDAS — tài khoản $200, rủi ro cao: Kelly trần 4% + v3.2 2% · bắt đầu {t0:%m/%Y}</h1>
+<h1>MIDAS — tài khoản $200, rủi ro cao: Kelly trần 4% + v3.2 2% · bắt đầu {t0:%m/%Y}{f' · sàn risk {FLOOR:g}%' if FLOOR else ''}</h1>
 <div class="mut">Replay từ lệnh backtest MT5 thật (mỗi bot chạy riêng, M1 OHLC, Exness), ghép vào một tài khoản chung · {t0:%d/%m/%Y} → {t_end:%d/%m/%Y} · tạo {dt.date.today():%d/%m/%Y}</div>
 <div class="cards">
 <div class="card"><span>Vốn đầu → cuối kỳ</span><b>{money(C)} → {money(final)}</b></div>
@@ -205,7 +207,7 @@ ul{{padding-left:18px}} li{{margin:3px 0}}
 <ul>
 <li>Risk mỗi lệnh (% số dư): {risk_txt}. Tỷ trọng Kelly học trên 2022–2024.</li>
 <li>Lot tối thiểu Exness (XAU/BTC/v3.2 0,01 · US30/USTEC 0,05 · DE30 0,07 · ETH 0,1); dưới mức đó chỉ vào nếu rủi ro ≤ 1,5× mức muốn.</li>
-<li>Trần tổng rủi ro các lệnh đang mở: 30% số dư. Từ $10,000 trở lên khối lượng ngừng lãi kép (tăng tuyến tính) — vì thanh khoản/thực tế.</li>
+<li>Trần tổng rủi ro các lệnh đang mở: 30% số dư. Từ $10,000 trở lên khối lượng ngừng lãi kép{(f' nhưng risk không xuống dưới {FLOOR:g}% số dư (bot nào đặt thấp hơn thì giữ mức của nó)' if FLOOR else ' (tăng tuyến tính)')}.</li>
 <li>Bot: vàng v44 (x17), US30 v46, DE30 v47, USTEC v41, BTC/ETH v43, vàng cũ v3.2 (LEGACY).</li>
 </ul>
 <h2>Lưu ý khi đọc</h2>
@@ -228,7 +230,7 @@ hook('w1',i=>'Số dư <b>$'+S.b[i].toLocaleString('en-US',{{maximumFractionDigi
 hook('w2',i=>'Sụt vốn <b>−'+S.d[i].toFixed(1)+'%</b> · số dư $'+S.b[i].toLocaleString('en-US',{{maximumFractionDigits:0}}));
 </script></body></html>"""
     od = os.path.join(ROOT, "reports"); os.makedirs(od, exist_ok=True)
-    fn = os.path.join(od, "MIDAS_200usd_kelly_cap4_v32" + (f"_from{START:%Y%m}" if START else "") + ".html")
+    fn = os.path.join(od, "MIDAS_200usd_kelly_cap4_v32" + (f"_from{START:%Y%m}" if START else "") + (f"_floor{FLOOR:g}" if FLOOR else "") + ".html")
     open(fn, "w", encoding="utf8").write(html)
     with open(fn.replace(".html", "_trades.csv"), "w", newline="", encoding="utf8") as f:
         w = csv.writer(f); w.writerow(["open_utc", "close_utc", "bot", "lot", "risk_usd", "risk_pct", "r", "pnl_usd", "balance", "dd_pct"])

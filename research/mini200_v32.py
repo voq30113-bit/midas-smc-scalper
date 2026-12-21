@@ -31,7 +31,8 @@ def load():
     return ev
 
 
-def sim(ev, risk, mult, cap_pct=30.0):
+def sim(ev, risk, mult, cap_pct=30.0, floor=0.0):
+    """floor: above SIZE_CAP the stake never falls below min(r, floor)% of the balance."""
     bal, peak, mdd, bust, open_pos, t0 = C, C, 0.0, False, [], ev[0][0]
     x10 = None; n = {"V32": [0, 0], "other": [0, 0]}; bal24 = None
     for o, c, bot, pr, per_lot in ev:
@@ -49,7 +50,7 @@ def sim(ev, risk, mult, cap_pct=30.0):
             r = mult if bot == "V32" else risk[bot]
         else:
             r = risk * (0.5 if bot == "US30" else mult if bot == "V32" else 1.0)
-        want = min(bal, M.SIZE_CAP) * r / 100.0
+        want = max(min(bal, M.SIZE_CAP) * r, bal * min(r, floor)) / 100.0
         lot = math.floor(want / per_lot / 0.01 + 1e-9) * 0.01
         k = "V32" if bot == "V32" else "other"
         if lot < MIN_LOT[bot]:
