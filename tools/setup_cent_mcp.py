@@ -11,13 +11,14 @@ The key is never printed. The MIDAS Agent keeps using "mt5-terminal" (the main t
 
     python tools/setup_cent_mcp.py [C:\\MT5_Cent] [22355]   # set ports + store key (copy the key first, press Enter)
     python tools/setup_cent_mcp.py --test                    # with the copy running: does the stored key log in?
+    python tools/setup_cent_mcp.py --key                     # copy running: store a new key (clipboard) and test it
 """
 import getpass, json, os, re, subprocess, sys, urllib.request, urllib.error
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 CFG = os.path.join(ROOT, "MT5", ".mcp.json")
 
-if "--test" in sys.argv:
+def test():
     srv = json.load(open(CFG, encoding="utf-8"))["mcpServers"].get("mt5-cent")
     if not srv:
         sys.exit("mt5-cent is not in MT5/.mcp.json yet")
@@ -32,6 +33,31 @@ if "--test" in sys.argv:
         print("the cent terminal answered but refused the key (HTTP %d) - copy the key again and rerun the setup" % e.code)
     except Exception as e:
         print("no answer on", srv["url"], "- is C:\\MT5_Cent running (with /portable) and MCP enabled?", type(e).__name__)
+
+
+def read_key():
+    key = getpass.getpass("Paste the key (hidden), or just press Enter to take it from the clipboard: ").strip()
+    if not key:
+        key = subprocess.run(["powershell", "-NoProfile", "-Command", "Get-Clipboard"], capture_output=True, text=True).stdout.strip()
+    key = "".join(ch for ch in key if ch.isprintable() and not ch.isspace())
+    return key[6:] if key.lower().startswith("bearer") else key
+
+
+if "--test" in sys.argv:
+    test()
+    sys.exit()
+if "--key" in sys.argv:
+    # the terminal may stay open: only the stored key changes (ports in assistant.ini are left as they are)
+    key = read_key()
+    if not key:
+        sys.exit("no key given")
+    cfg = json.load(open(CFG, encoding="utf-8"))
+    for name in ("metaeditor-cent", "mt5-cent"):
+        if name in cfg["mcpServers"]:
+            cfg["mcpServers"][name]["headers"] = {"Authorization": "Bearer " + key}
+    json.dump(cfg, open(CFG, "w", encoding="utf-8"), indent=2)
+    print(f"key stored: {len(key)} characters (not shown)")
+    test()
     sys.exit()
 argv = [a for a in sys.argv if not a.startswith("--")]
 sys.argv = argv
