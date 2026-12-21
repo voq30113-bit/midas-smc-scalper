@@ -70,6 +70,8 @@ def svg_line(xs, ys, w, h, logy=False, fill_down=False, color="#257de0", yfmt=st
 if __name__ == "__main__":
     streams = {b: (lambda e: e[max(e)])(MB.mt5_passes(b)[1]) for b in MB.BOTS}
     base = sorted(sum(streams.values(), []))
+    START = dt.datetime.fromisoformat(sys.argv[1]) if len(sys.argv) > 1 else None
+    if START: base = [e for e in base if e[0] >= START]
     t0 = base[0][0]
     ev = sorted(base + [e for e in V.load() if e[2] == "V32" and e[0] >= t0])
     tr, skip = logged(ev)
@@ -129,8 +131,12 @@ if __name__ == "__main__":
     ts = [t0.timestamp()] + [t["close"].timestamp() for t in path]
     bal = [C] + [t["bal"] for t in path]
     dds = [0.0] + [t["dd"] for t in path]
-    xt = [(dt.datetime(y, 1, 1).timestamp(), str(y)) for y in range(t0.year + 1, t_end.year + 1)]
-    eq_svg = svg_line(ts, bal, 900, 300, logy=True, yticks=[100, 1000, 10000, 100000, 300000],
+    if years > 3:
+        xt = [(dt.datetime(y, 1, 1).timestamp(), str(y)) for y in range(t0.year + 1, t_end.year + 1)]
+    else:
+        xt = [(dt.datetime(y, m, 1).timestamp(), f"{m:02d}/{y}") for y in range(t0.year, t_end.year + 1) for m in (1, 4, 7, 10)
+              if t0 < dt.datetime(y, m, 1) < t_end]
+    eq_svg = svg_line(ts, bal, 900, 300, logy=True, yticks=[v for v in (100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000, 100000, 300000) if min(bal) / 1.6 <= v <= max(bal) * 1.6],
                       yfmt=lambda v: f"${v:,.0f}", xticks=xt)
     dd_svg = svg_line(ts, dds, 900, 200, invert=True, fill_down=True, color="#dc3c3d",
                       yticks=[0, 10, 20, 30, 40], yfmt=lambda v: f"−{v:.0f}%", xticks=xt)
@@ -156,6 +162,7 @@ if __name__ == "__main__":
                       f'<td>−{v["dd50"]:.0f}%</td><td>−{v["dd90"]:.0f}%</td></tr>' for k, v in mc.items())
     risk_txt = " · ".join(f"{NAMES[b]} {RISK[b]:.2f}%" for b in sorted(RISK, key=lambda b: -RISK[b])) + f" · Vàng v3.2 {V32:.1f}%"
     k1, k10 = first_k(2000), first_k(20000)
+    mo = lambda k: f"{(k - t0).days / 30.4:.0f} tháng" if k else "chưa chạm"
 
     html = f"""<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MIDAS — tài khoản $200, Kelly trần 4% + v3.2 2%</title>
@@ -173,15 +180,15 @@ td:first-child,th:first-child{{text-align:left}} th{{color:var(--mut);font-weigh
 .wrap{{position:relative}} .tip{{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:4px 8px;font-size:12px;display:none;white-space:nowrap}}
 ul{{padding-left:18px}} li{{margin:3px 0}}
 </style></head><body>
-<h1>MIDAS — tài khoản $200, rủi ro cao: Kelly trần 4% + v3.2 2%</h1>
+<h1>MIDAS — tài khoản $200, rủi ro cao: Kelly trần 4% + v3.2 2% · bắt đầu {t0:%m/%Y}</h1>
 <div class="mut">Replay từ lệnh backtest MT5 thật (mỗi bot chạy riêng, M1 OHLC, Exness), ghép vào một tài khoản chung · {t0:%d/%m/%Y} → {t_end:%d/%m/%Y} · tạo {dt.date.today():%d/%m/%Y}</div>
 <div class="cards">
 <div class="card"><span>Vốn đầu → cuối kỳ</span><b>{money(C)} → {money(final)}</b></div>
 <div class="card"><span>Sụt vốn tối đa (từ đỉnh)</span><b class="neg">−{mdd:.1f}%</b><span>{mdd_t['close']:%m/%Y}</span></div>
 <div class="card"><span>Số lệnh · thắng</span><b>{len(tr)} · {100 * len(wins) / len(tr):.0f}%</b></div>
 <div class="card"><span>Profit factor</span><b>{pf:.2f}</b></div>
-<div class="card"><span>Chạm ×10 ($2,000)</span><b>{(k1 - t0).days / 30.4:.0f} tháng</b></div>
-<div class="card"><span>Chạm ×100 ($20,000)</span><b>{(k10 - t0).days / 30.4:.0f} tháng</b></div>
+<div class="card"><span>Chạm ×10 ($2,000)</span><b>{mo(k1)}</b></div>
+<div class="card"><span>Chạm ×100 ($20,000)</span><b>{mo(k10)}</b></div>
 </div>
 <h2>Số dư (thang log)</h2><div class="wrap" id="w1">{eq_svg}<div class="tip"></div></div>
 <h2>Sụt vốn so với đỉnh (%)</h2><div class="wrap" id="w2">{dd_svg}<div class="tip"></div></div>
@@ -221,7 +228,7 @@ hook('w1',i=>'Số dư <b>$'+S.b[i].toLocaleString('en-US',{{maximumFractionDigi
 hook('w2',i=>'Sụt vốn <b>−'+S.d[i].toFixed(1)+'%</b> · số dư $'+S.b[i].toLocaleString('en-US',{{maximumFractionDigits:0}}));
 </script></body></html>"""
     od = os.path.join(ROOT, "reports"); os.makedirs(od, exist_ok=True)
-    fn = os.path.join(od, "MIDAS_200usd_kelly_cap4_v32.html")
+    fn = os.path.join(od, "MIDAS_200usd_kelly_cap4_v32" + (f"_from{START:%Y%m}" if START else "") + ".html")
     open(fn, "w", encoding="utf8").write(html)
     with open(fn.replace(".html", "_trades.csv"), "w", newline="", encoding="utf8") as f:
         w = csv.writer(f); w.writerow(["open_utc", "close_utc", "bot", "lot", "risk_usd", "risk_pct", "r", "pnl_usd", "balance", "dd_pct"])
