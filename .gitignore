@@ -29,3 +29,5 @@ tools/midas_local_server.log
 !presets/
 !presets/cent/
 !presets/cent/*
+!presets/pro/
+!presets/pro/*
