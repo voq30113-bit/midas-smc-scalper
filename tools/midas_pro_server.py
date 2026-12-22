@@ -23,7 +23,7 @@ R = {k: round(v * 4 / max(KELLY.values()), 2) for k, v in KELLY.items()}
 PRO_BOTS = [  # same magics as presets/pro
     {"key": "XAU", "magic": "590001", "sym": "XAUUSD", "name": "AURUM", "engine": "SWEEP", "risk": R["XAU"],
      "blurb": "Quét thanh khoản → limit vào vùng"},
-    {"key": "V32", "magic": "590032", "sym": "XAUUSD", "name": "MIDAS 3.2", "engine": "LEGACY", "risk": 2.0,
+    {"key": "V32", "magic": "590032", "sym": "XAUUSD", "name": "SOVEREIGN", "engine": "LEGACY", "risk": 2.0,
      "blurb": "Vàng cũ: sweep + FVG / BOS, xác nhận M1"},
     {"key": "US30", "magic": "590021", "sym": "US30", "name": "TITAN", "engine": "MOMENTUM", "risk": R["US30"],
      "blurb": "Nến thân lớn → giữ tới cuối ngày"},
